@@ -18,6 +18,7 @@ import {
   getStandardThemeColors,
   getThemeDefinition,
   publishedThemeDefinitions,
+  themeColorToHex,
   toCanonicalThemeColor,
 } from "../themePalette";
 
@@ -38,6 +39,7 @@ describe("environment themes", () => {
     const theme = { name: "Shared", appearance: "dark" } as const;
     const definitions = publishedThemeDefinitions([
       NIGHTFALL_THEME,
+      { ...NIGHTFALL_THEME, id: "seeded-ansi", colors: { terminalAnsiBlue: "#e68e0d" } },
       {
         ...theme,
         id: "partial",
@@ -53,10 +55,11 @@ describe("environment themes", () => {
 
     expect(definitions.map((definition) => definition.id)).toEqual([
       "nightfall",
+      "seeded-ansi",
       "partial",
       "light-variant",
     ]);
-    const [nightfall, partial, lightVariant] = definitions;
+    const [nightfall, seededAnsi, partial, lightVariant] = definitions;
     expect(nightfall?.colors).toEqual(
       createVividThemeColors("dark", NIGHTFALL_THEME.canvas, NIGHTFALL_THEME.accent),
     );
@@ -74,6 +77,8 @@ describe("environment themes", () => {
       messageSurface: "#ebebed",
       canvas: toCanonicalThemeColor("#eff1f5"),
     });
+    expect(themeColorToHex(seededAnsi!.colors.terminalAnsiBlue)).toBe("#e68e0d");
+    expect(themeColorToHex(seededAnsi!.colors.terminalAnsiGreen)).toBe("#0dbc79");
   });
 
   // Routes without the old root sync component (/connect, prompt-link landings) never saw them.
