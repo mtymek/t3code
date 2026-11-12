@@ -115,6 +115,10 @@ import * as EnvironmentTheme from "../src/environmentTheme.ts";
 import { eventStreamResponse } from "../src/eventStreamResponse.ts";
 import * as FeedbackStore from "../src/feedback/FeedbackStore.ts";
 import * as GitWorkflowService from "../src/git/GitWorkflowService.ts";
+import * as JjStatusReader from "../src/jj/JjStatusReader.ts";
+import * as JjThreadWork from "../src/jj/JjThreadWork.ts";
+import * as JjTurnService from "../src/jj/JjTurnService.ts";
+import * as JjWorkflow from "../src/jj/JjWorkflow.ts";
 import * as GuestShareService from "../src/guest/GuestShareService.ts";
 import * as ServerHttp from "../src/http.ts";
 import * as IssueService from "../src/issue/IssueService.ts";
@@ -205,6 +209,7 @@ import * as VcsAutomaticFetchInterval from "../src/vcs/VcsAutomaticFetchInterval
 import * as VcsProcess from "../src/vcs/VcsProcess.ts";
 import * as VcsProvisioningService from "../src/vcs/VcsProvisioningService.ts";
 import * as VcsStatusBroadcaster from "../src/vcs/VcsStatusBroadcaster.ts";
+import * as ManagedWorkspaces from "../src/workspace/ManagedWorkspaces.ts";
 import * as WorkflowRuntime from "../src/workflows/WorkflowRuntime.ts";
 import * as Workflows from "../src/workflows/Workflows.ts";
 // oxlint-disable-next-line t3code/no-layout-command-approval-writes -- Test harness mounts Ws.layer which requires LayoutCommandApprovalWrites.
@@ -1258,6 +1263,12 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
 
       const layerVcs = VcsStatusBroadcaster.layer.pipe(
         Layer.provide(
+          Layer.mock(JjStatusReader.JjStatusReader)({
+            localStatus: (_cwd, gitStatus) => gitStatus,
+            isJjWithoutGit: () => Effect.succeed(false),
+          }),
+        ),
+        Layer.provide(
           Layer.succeed(
             VcsAutomaticFetchInterval.VcsAutomaticFetchInterval,
             Effect.succeed(Duration.hours(1)),
@@ -1429,6 +1440,10 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
 
       const layerAllServices = Layer.mergeAll(
         layerUnusedServices,
+        Layer.mock(JjThreadWork.JjThreadWork)({}),
+        Layer.mock(JjTurnService.JjTurnService)({}),
+        Layer.mock(JjWorkflow.JjWorkflow)({}),
+        Layer.mock(ManagedWorkspaces.ManagedWorkspaces)({}),
         layerThreadManagement,
         layerGitWorkflow,
         layerVcs,

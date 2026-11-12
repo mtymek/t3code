@@ -3182,6 +3182,9 @@ it.effect(
         const exits = yield* Queue.unbounded<string>();
         const services = Layer.mergeAll(
           layerUnusedConfigRpcServices,
+          Layer.mock(ManagedWorkspaces.ManagedWorkspaces)({
+            removeJjWorkspace: () => Effect.succeed(false),
+          }),
           Layer.mock(TaskFolders.TaskFolders)({
             createForProjectFolder: (_input, options) =>
               Effect.sync(() => seen.push(options.projectCommands)).pipe(
