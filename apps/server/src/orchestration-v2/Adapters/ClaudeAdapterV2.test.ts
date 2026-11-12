@@ -10586,17 +10586,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         ["/workspace/a.ipynb", [{ operation: "update", path: "/workspace/a.ipynb" }]],
         ["/workspace/new.ts", [{ operation: "add", path: "/workspace/new.ts" }]],
       ]);
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(
-        Layer.mergeAll(
-          IdAllocator.layer,
-          McpProviderSessions.layer,
-          NodeServices.layer,
-          NodeCrypto.layer,
-        ),
-      ),
-    ),
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect("preserves typed Claude plans and todos through generic tool completion", () =>

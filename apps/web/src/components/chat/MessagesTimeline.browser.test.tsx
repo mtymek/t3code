@@ -321,6 +321,7 @@ it("opens Edit on the first destination prompt and only offers a conversation re
         environmentId={ENVIRONMENT_ID}
         projection={projection}
         worktreePath="/worktree"
+        jjWorkingCopy={false}
         taskFolderPath={null}
         onConfirm={onConfirm}
       />

@@ -928,6 +928,7 @@ describe("VcsStatusBroadcaster", () => {
           kind: "git" as const,
           repository: repositories.get(cwd)!,
           driver: vcsDriver,
+          gitCompatible: true,
         });
       const layerWorkflow = GitWorkflowService.layer.pipe(
         Layer.provide(driverLayerGated),
@@ -989,7 +990,7 @@ describe("VcsStatusBroadcaster", () => {
         assert.equal(yield* fs.readFileString(path.join(cwd, "remote.txt")), "updated\n");
       }).pipe(
         Effect.provide(
-          VcsStatusBroadcaster.layer.pipe(
+          layerBroadcaster.pipe(
             Layer.provideMerge(layerWorkflow),
             Layer.provide(layerBackgroundPolicy(() => true)),
             Layer.provide(
