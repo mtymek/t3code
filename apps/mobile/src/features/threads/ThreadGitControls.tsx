@@ -389,10 +389,10 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
         : [
             {
               id: "git-status",
-              title: compactBranchLabel(model.currentBranchLabel),
+              title: model.statusTitle,
               icon: "point.topleft.down.curvedto.point.bottomright.up",
               disabled: true,
-              subtitle: compactMenuStatus(props.gitStatus, messages),
+              subtitle: model.statusSubtitle,
               onPress: () => {},
             },
           ]),

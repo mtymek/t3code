@@ -313,6 +313,7 @@ import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as VcsProvisioningService from "./vcs/VcsProvisioningService.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import { assertCheckoutIdle } from "./git/sharedCheckoutGuard.ts";
+import * as ManagedWorkspaces from "./workspace/ManagedWorkspaces.ts";
 import { refreshPushedPullRequests } from "./git/refreshPushedPullRequests.ts";
 import { linkCreatedPullRequest } from "./git/linkCreatedPullRequest.ts";
 import * as ReviewService from "./review/ReviewService.ts";
@@ -3532,6 +3533,7 @@ const layerWsRpc = (
         const nativeChildWork = yield* NativeChildWorkQuery.NativeChildWorkQuery;
         const externalLauncher = yield* ExternalLauncher.ExternalLauncher;
         const gitWorkflow = yield* GitWorkflowService.GitWorkflowService;
+        const managedWorkspaces = yield* ManagedWorkspaces.ManagedWorkspaces;
         const review = yield* ReviewService.ReviewService;
         const vcsProvisioning = yield* VcsProvisioningService.VcsProvisioningService;
         const vcsStatusBroadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;
@@ -5031,34 +5033,50 @@ const layerWsRpc = (
               ),
               Effect.tap(() => refreshStatusForCwd(input.cwd)),
             ),
+          // A forked jj thread's workspace is a jj workspace, which jj must forget (patches/jujutsu.md).
           [WS_METHODS.vcsRemoveWorktree]: (input) =>
-            taskFolders
-              .removeWorktree({
-                cwd: input.cwd,
-                path: input.path,
-                force: input.force === true,
-                projectCommands,
-              })
-              .pipe(
-                Effect.mapError((cause) =>
-                  cause._tag === "TaskFolderError"
-                    ? new GitCommandError({
-                        operation: "TaskFolders.remove",
-                        command: "git worktree remove",
-                        cwd: input.cwd,
-                        detail: cause.detail,
-                      })
-                    : cause,
-                ),
-                // No project-root refresh here: the client awaits vcs.refreshStatus right after, and a
-                // second refresh would queue behind this one and reread an unchanged repository.
-                // Subscribers of the removed checkout learn it is no longer a repository.
-                Effect.tap(() =>
-                  vcsStatusBroadcaster
-                    .refreshLocalStatus(input.path)
-                    .pipe(Effect.ignoreCause({ log: true }), Effect.forkDetach, Effect.asVoid),
-                ),
+            managedWorkspaces.removeJjWorkspace(input.path).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new GitCommandError({
+                    operation: cause.operation,
+                    command: "jj workspace forget",
+                    cwd: input.cwd,
+                    detail: cause.detail,
+                  }),
               ),
+              Effect.flatMap((removedJjWorkspace) =>
+                removedJjWorkspace
+                  ? Effect.void
+                  : taskFolders
+                      .removeWorktree({
+                        cwd: input.cwd,
+                        path: input.path,
+                        force: input.force === true,
+                        projectCommands,
+                      })
+                      .pipe(
+                        Effect.mapError((cause) =>
+                          cause._tag === "TaskFolderError"
+                            ? new GitCommandError({
+                                operation: "TaskFolders.remove",
+                                command: "git worktree remove",
+                                cwd: input.cwd,
+                                detail: cause.detail,
+                              })
+                            : cause,
+                        ),
+                      ),
+              ),
+              // No project-root refresh here: the client awaits vcs.refreshStatus right after, and a
+              // second refresh would queue behind this one and reread an unchanged repository.
+              // Subscribers of the removed checkout learn it is no longer a repository.
+              Effect.tap(() =>
+                vcsStatusBroadcaster
+                  .refreshLocalStatus(input.path)
+                  .pipe(Effect.ignoreCause({ log: true }), Effect.forkDetach, Effect.asVoid),
+              ),
+            ),
           [WS_METHODS.vcsCreateRef]: (input) =>
             (input.switchRef
               ? captureBeforeCheckout("GitWorkflowService.createRef", input.cwd).pipe(

@@ -2701,10 +2701,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
         const resolveThreadRuntimeParams = Effect.fn("CodexAdapter.resolveThreadRuntimeParams")(
           function* (
-            params: Omit<
-              Parameters<typeof codexThreadRuntimeParams>[0],
-              "threadEnvironment"
-            >,
+            params: Omit<Parameters<typeof codexThreadRuntimeParams>[0], "threadEnvironment">,
           ) {
             return codexThreadRuntimeParams({
               ...params,

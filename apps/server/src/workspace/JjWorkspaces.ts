@@ -9,7 +9,6 @@ import * as NodePath from "node:path";
 
 import * as Effect from "effect/Effect";
 
-import { isFullCommitId } from "../vcs/GitVcsDriver.ts";
 import { STABLE_OUTPUT_ARGS } from "../vcs/JjCli.ts";
 import { findRepositoryMarker, realpathOrResolve as realpath } from "../vcs/RepositoryMarker.ts";
 import {
@@ -18,6 +17,9 @@ import {
   runWorkspaceCommand,
   runWorkspaceCommandOrFail,
 } from "./WorkspaceCommand.ts";
+
+/** A whole SHA-1 or SHA-256 commit id, which names one commit on every machine. */
+const isFullCommitId = (ref: string) => /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(ref);
 
 const jj = (operation: string, repository: string, args: ReadonlyArray<string>) =>
   runWorkspaceCommandOrFail({

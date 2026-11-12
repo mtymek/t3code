@@ -14,10 +14,9 @@ import type { JjAction } from "@t3tools/contracts/jj";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { AlertTriangleIcon, ChevronDownIcon, EllipsisIcon, LayersIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useState } from "react";
 import { useOpenPrLink } from "~/lib/openPullRequestLink";
 import { cn } from "~/lib/utils";
-import { DictatedFieldMic, DictatedTextarea, useDictatedField } from "~/speech/useTextFieldSpeech";
 import { useThreadShell } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -53,6 +52,7 @@ import { Input } from "./ui/input";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "./ui/menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "./ui/popover";
 import { Spinner } from "./ui/spinner";
+import { Textarea } from "./ui/textarea";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 
@@ -197,8 +197,6 @@ export function JjStackControl({
         ) : dialog && dialog.value.kind !== "work" ? (
           <JjDialogPopup
             key={dialog.key}
-            environmentId={environmentId}
-            open={dialog.open}
             dialog={dialog.value}
             onCancel={closeDialog}
             onSubmit={(action) => {
@@ -544,14 +542,10 @@ function JjStackRowItem({
 }
 
 function JjDialogPopup({
-  environmentId,
-  open,
   dialog,
   onCancel,
   onSubmit,
 }: {
-  readonly environmentId: EnvironmentId;
-  readonly open: boolean;
   readonly dialog: Exclude<JjDialog, { readonly kind: "work" }>;
   readonly onCancel: () => void;
   readonly onSubmit: (action: JjAction) => void;
@@ -559,23 +553,6 @@ function JjDialogPopup({
   const gt = useGT();
   const [text, setText] = useState("");
   const value = text.trim();
-  const draftId = useId();
-  const messageRef = useRef<HTMLTextAreaElement>(null);
-  const { speech, submit } = useDictatedField({
-    environmentId,
-    ownerKey: JSON.stringify(["jj-message", environmentId, draftId]),
-    text,
-    textareaRef: messageRef,
-    onTextChange: setText,
-    onSubmit: (spoken) => {
-      const trimmed = spoken.trim();
-      const message = trimmed.length > 0 ? { message: trimmed } : {};
-      if (dialog.kind === "commit") onSubmit({ _tag: "commit", ...message });
-      else if (dialog.kind === "describe")
-        onSubmit({ _tag: "describe", changeId: dialog.row.changeId, ...message });
-    },
-    disabled: !open || dialog.kind === "bookmark",
-  });
 
   if (dialog.kind === "bookmark") {
     const { row } = dialog;
@@ -656,17 +633,20 @@ function JjDialogPopup({
     );
   }
 
+  const message = value.length > 0 ? { message: value } : {};
   const copy =
     dialog.kind === "describe"
       ? {
           title: gt`Describe ${{ change: dialog.row.shortChangeId }}`,
           description: gt`Replaces the change's description. Leave it empty and T3 writes one.`,
           submit: gt({ context: "verb, jj describe" })`Describe`,
+          action: { _tag: "describe", changeId: dialog.row.changeId, ...message } as const,
         }
       : {
           title: gt`Commit the working copy`,
           description: gt`Seals the working copy and starts a new change on top. Leave the message empty and T3 writes one.`,
           submit: gt({ context: "verb, jj commit" })`Commit`,
+          action: { _tag: "commit", ...message } as const,
         };
   return (
     <DialogPopup>
@@ -675,25 +655,19 @@ function JjDialogPopup({
         <DialogDescription>{copy.description}</DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <DictatedTextarea
-          speech={speech}
-          textareaRef={messageRef}
+        <Textarea
           aria-label={gt({ context: "commit message" })`Message`}
           placeholder={gt`Message (optional)`}
           size="sm"
           value={text}
-          onValueChange={setText}
+          onChange={(event) => setText(event.target.value)}
         />
       </DialogPanel>
       <DialogFooter variant="bare">
-        {/* One row with Cancel, so the mic adds no line where the footer stacks. */}
-        <div className="flex items-center gap-2">
-          <DictatedFieldMic speech={speech} />
-          <Button className="flex-1" variant="outline" size="sm" onClick={onCancel}>
-            <T>Cancel</T>
-          </Button>
-        </div>
-        <Button size="sm" disabled={speech.preparing} onClick={() => submit()}>
+        <Button variant="outline" size="sm" onClick={onCancel}>
+          <T>Cancel</T>
+        </Button>
+        <Button size="sm" onClick={() => onSubmit(copy.action)}>
           {copy.submit}
         </Button>
       </DialogFooter>
