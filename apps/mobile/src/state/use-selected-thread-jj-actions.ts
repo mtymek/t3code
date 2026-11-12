@@ -3,7 +3,7 @@ import { useCallback, useMemo } from "react";
 import type { JjAction, JjRunActionResult } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
-import { msg, plural, part } from "gt-react-native";
+import { msg } from "gt-react-native";
 
 import { m } from "../i18n/messages";
 
@@ -61,7 +61,10 @@ export function useSelectedThreadJjActions() {
         ...(conflicts > 0
           ? {
               description: m(
-                msg`${plural({ count: conflicts }, { one: part`${{ count: conflicts }} change has conflicts`, other: part`${{ count: conflicts }} changes have conflicts` })}`,
+                msg(
+                  "{count, plural, one {{count} change has conflicts} other {{count} changes have conflicts}}",
+                  { count: conflicts },
+                ),
               ),
             }
           : {}),

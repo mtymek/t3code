@@ -305,17 +305,6 @@ export const makeVcsDriverShape = Effect.fn("makeJjVcsDriverShape")(function* ()
       return (yield* resolveCheckpoint(marker.root, input.checkpointRef)) !== null;
     }),
 
-    copyCheckpointRef: Effect.fn("JjVcsDriver.checkpoints.copyCheckpointRef")(function* (input) {
-      const operation = "JjVcsDriver.checkpoints.copyCheckpointRef";
-      const marker = yield* requireRoot(operation, input.cwd);
-      const commit = yield* resolveCheckpoint(marker.root, input.fromCheckpointRef);
-      if (commit === null) return false;
-      if ((yield* resolveCheckpoint(marker.root, input.toCheckpointRef)) === null) {
-        yield* recordCheckpoint(operation, input.cwd, marker.root, input.toCheckpointRef, commit);
-      }
-      return true;
-    }),
-
     restoreCheckpoint: Effect.fn("JjVcsDriver.checkpoints.restoreCheckpoint")(function* (input) {
       const marker = yield* requireRoot("JjVcsDriver.checkpoints.restoreCheckpoint", input.cwd);
       let commit = yield* resolveCheckpoint(marker.root, input.checkpointRef);

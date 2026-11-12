@@ -10,7 +10,7 @@ import {
   type JjStackView,
 } from "@t3tools/client-runtime/state/vcs";
 import type { EnvironmentId, JjAction, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { AlertTriangleIcon, ChevronDownIcon, EllipsisIcon, LayersIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -112,7 +112,10 @@ export function JjStackControl({
   const conflictIndicator =
     view.conflictCount > 0 ? (
       <AlertTriangleIcon
-        aria-label={gt`${plural({ count: view.conflictCount }, { one: part`${{ count: view.conflictCount }} change has conflicts`, other: part`${{ count: view.conflictCount }} changes have conflicts` })}`}
+        aria-label={gt(
+          "{count, plural, one {{count} change has conflicts} other {{count} changes have conflicts}}",
+          { count: view.conflictCount },
+        )}
         className={cn("shrink-0 text-warning", isPanel ? "size-4" : "size-3")}
       />
     ) : null;
@@ -272,7 +275,7 @@ function useJjActions(input: {
         ...toast,
         ...successToastOptions(),
         actionProps: {
-          children: resolve(msg({ context: "verb, opens the pull request" })`Open`),
+          children: resolve(msg("Open", { $context: "verb, opens the pull request" })),
           onClick: (event) => {
             toastManager.close(toastId);
             openPrLink(event, pullRequestUrl);
@@ -297,7 +300,10 @@ function useJjActions(input: {
     toastManager.add({
       type: "success",
       title: resolve(
-        msg`${plural({ count }, { one: part`Assigned ${{ count }} file to this thread`, other: part`Assigned ${{ count }} files to this thread` })}`,
+        msg(
+          "{count, plural, one {Assigned {count} file to this thread} other {Assigned {count} files to this thread}}",
+          { count },
+        ),
       ),
       ...successToastOptions(),
     });
@@ -332,7 +338,9 @@ function JjStackPopoverBody(props: JjStackPopoverBodyProps) {
         </p>
         {view.conflictCount > 0 ? (
           <Badge variant="warning" size="sm">
-            {gt`${plural({ count: view.conflictCount }, { one: part`${{ count: view.conflictCount }} conflict`, other: part`${{ count: view.conflictCount }} conflicts` })}`}
+            {gt("{count, plural, one {{count} conflict} other {{count} conflicts}}", {
+              count: view.conflictCount,
+            })}
           </Badge>
         ) : null}
         {pending ? <Spinner size="sm" tone="muted" /> : null}
@@ -435,8 +443,8 @@ function JjStackRowItem({
               </TooltipTrigger>
               <TooltipPopup>
                 {row.pushed
-                  ? gt({ context: "a bookmark that is on its remote" })`Pushed`
-                  : gt`Not pushed yet`}
+                  ? gt("Pushed", { $context: "a bookmark that is on its remote" })
+                  : gt("Not pushed yet")}
               </TooltipPopup>
             </Tooltip>
           ))}
@@ -455,7 +463,10 @@ function JjStackRowItem({
         {showUnattributed ? (
           <div className="flex flex-col gap-1 pt-1">
             <p className="text-xs text-muted-foreground">
-              {gt`${plural({ count: view.unattributed.length }, { "=1": part`No turn claimed this file:`, other: part`No turn claimed these ${{ count: view.unattributed.length }} files:` })}`}
+              {gt(
+                "{count, plural, =1 {No turn claimed this file:} other {No turn claimed these {count} files:}}",
+                { count: view.unattributed.length },
+              )}
             </p>
             <ul className="flex flex-col">
               {view.unattributed.slice(0, UNATTRIBUTED_PREVIEW_COUNT).map((path) => (
@@ -502,7 +513,7 @@ function JjStackRowItem({
             <Button
               size="icon-micro"
               variant="ghost"
-              aria-label={gt`Actions for ${{ change: row.shortChangeId }}`}
+              aria-label={gt("Actions for {change}", { change: row.shortChangeId })}
               disabled={pending}
             />
           }
@@ -570,14 +581,14 @@ function JjDialogPopup({
           </DialogTitle>
           <DialogDescription>
             {row.bookmarks.length > 0
-              ? gt`Set a bookmark on this change, or rename or delete one it has.`
-              : gt`Set a bookmark on this change.`}
+              ? gt("Set a bookmark on this change, or rename or delete one it has.")
+              : gt("Set a bookmark on this change.")}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <Input
-            aria-label={gt`Bookmark name`}
-            placeholder={gt`Bookmark name`}
+            aria-label={gt("Bookmark name")}
+            placeholder={gt("Bookmark name")}
             autoCapitalize="none"
             spellCheck={false}
             value={text}
@@ -636,15 +647,17 @@ function JjDialogPopup({
   const copy =
     dialog.kind === "describe"
       ? {
-          title: gt`Describe ${{ change: dialog.row.shortChangeId }}`,
-          description: gt`Replaces the change's description. Leave it empty and T3 writes one.`,
-          submit: gt({ context: "verb, jj describe" })`Describe`,
+          title: gt("Describe {change}", { change: dialog.row.shortChangeId }),
+          description: gt("Replaces the change's description. Leave it empty and T3 writes one."),
+          submit: gt("Describe", { $context: "verb, jj describe" }),
           action: { _tag: "describe", changeId: dialog.row.changeId, ...message } as const,
         }
       : {
-          title: gt`Commit the working copy`,
-          description: gt`Seals the working copy and starts a new change on top. Leave the message empty and T3 writes one.`,
-          submit: gt({ context: "verb, jj commit" })`Commit`,
+          title: gt("Commit the working copy"),
+          description: gt(
+            "Seals the working copy and starts a new change on top. Leave the message empty and T3 writes one.",
+          ),
+          submit: gt("Commit", { $context: "verb, jj commit" }),
           action: { _tag: "commit", ...message } as const,
         };
   return (
@@ -655,8 +668,8 @@ function JjDialogPopup({
       </DialogHeader>
       <DialogPanel>
         <Textarea
-          aria-label={gt({ context: "commit message" })`Message`}
-          placeholder={gt`Message (optional)`}
+          aria-label={gt("Message", { $context: "commit message" })}
+          placeholder={gt("Message (optional)")}
           size="sm"
           value={text}
           onChange={(event) => setText(event.target.value)}

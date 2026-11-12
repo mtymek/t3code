@@ -1242,10 +1242,16 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg`${plural({ count }, { one: part`Checked the jj stack ${{ count }} time`, other: part`Checked the jj stack ${{ count }} times` })}`,
+            msg(
+              "{count, plural, one {Checked the jj stack {count} time} other {Checked the jj stack {count} times}}",
+              { count },
+            ),
           )
         : resolve(
-            msg`${plural({ count }, { one: part`Tried to check the jj stack ${{ count }} time`, other: part`Tried to check the jj stack ${{ count }} times` })}`,
+            msg(
+              "{count, plural, one {Tried to check the jj stack {count} time} other {Tried to check the jj stack {count} times}}",
+              { count },
+            ),
           );
       break;
     }
@@ -1253,10 +1259,16 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg`${plural({ count }, { one: part`Ran jj actions ${{ count }} time`, other: part`Ran jj actions ${{ count }} times` })}`,
+            msg(
+              "{count, plural, one {Ran jj actions {count} time} other {Ran jj actions {count} times}}",
+              { count },
+            ),
           )
         : resolve(
-            msg`${plural({ count }, { one: part`Tried to run jj actions ${{ count }} time`, other: part`Tried to run jj actions ${{ count }} times` })}`,
+            msg(
+              "{count, plural, one {Tried to run jj actions {count} time} other {Tried to run jj actions {count} times}}",
+              { count },
+            ),
           );
       break;
     }
