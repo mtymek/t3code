@@ -31,6 +31,13 @@ export function getThemeRoleLabel(
 ): string {
   const label = THEME_ROLE_LABELS[role];
   if (label) return resolve(label);
+  if (role.startsWith("terminalAnsi")) {
+    const slot = role
+      .slice("terminalAnsi".length)
+      .replace(/([A-Z])/g, " $1")
+      .trim();
+    return resolve(msg`Terminal ANSI ${{ slot: slot.toLowerCase() }}`);
+  }
   return role.replace(/([A-Z])/g, " $1").replace(/^./, (character) => character.toUpperCase());
 }
 
