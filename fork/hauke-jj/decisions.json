@@ -1,0 +1,4109 @@
+{
+  "004370b36616": {
+    "file": "apps/web/src/speech/useTextFieldSpeech.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "00ade3eb5194": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0107e72c1a72": {
+    "file": "apps/mobile-nitro/src/features/thread/ViewedImages.tsx",
+    "take": false
+  },
+  "0194d8bb83a5": {
+    "file": "packages/contracts/package.json",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -34,23 +37,29 @@\n     \"./environmentConnectHttp\": \"./src/environmentConnectHttp.ts\",\n     \"./environmentHttp\": \"./src/environmentHttp.ts\",\n     \"./filesystem\": \"./src/filesystem.ts\",\n     \"./git\": \"./src/git.ts\",\n     \"./guestShare\": \"./src/guestShare.ts\",\n     \"./guestStream\": \"./src/guestStream.ts\",\n     \"./homeWidget\": \"./src/homeWidget.ts\",\n     \"./ipc\": \"./src/ipc.ts\",\n     \"./issue\": \"./src/issue.ts\",\n+    \"./jj\": \"./src/jj.ts\",\n     \"./keybindings\": \"./src/keybindings.ts\",\n     \"./managedPolicy\": \"./src/managedPolicy.ts\",\n     \"./mcpApps\": \"./src/mcpApps.ts\",\n     \"./milestones\": \"./src/milestones.ts\",\n     \"./model\": \"./src/model.ts\",\n     \"./modelSelection\": \"./src/modelSelection.ts\",\n     \"./orchestrationDispatch\": \"./src/orchestrationDispatch.ts\",\n     \"./orchestrationProject\": \"./src/orchestrationProject.ts\",\n     \"./orchestrationV2\": \"./src/orchestrationV2.ts\",\n     \"./orchestratorMcp\": \"./src/orchestratorMcp.ts\",\n     \"./peerLink\": \"./src/peerLink.ts\",\n     \"./preview\": \"./src/preview.ts\",\n     \"./previewAutomation\": \"./src/previewAutomation.ts\",\n     \"./previewCapture\": \"./src/previewCapture.ts\","
+  },
+  "01b2e7869004": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "01fbe000869b": {
+    "file": "apps/server/src/orchestration-v2/CodexOverloadRetryWorker.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "023c5a8a5e1c": {
+    "file": "apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "027a3b59457f": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "02b0b9eaa50c": {
+    "file": "packages/shared/src/orchestrationV2PendingBackgroundWork.test.ts",
+    "take": false
+  },
+  "03a0892b57a1": {
+    "file": "apps/web/src/speech/useDictationShortcut.browser.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "03a505bdc855": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true
+  },
+  "03e7d923bdec": {
+    "file": "apps/server/src/git/GitWorkflowService.test.ts",
+    "take": true
+  },
+  "03e7e1e8b237": {
+    "file": "apps/server/src/world/worldTurnHooks.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "0412e92724dd": {
+    "file": "packages/provider-core/package.json",
+    "take": true
+  },
+  "045d9e826c2c": {
+    "file": "apps/mobile/src/components/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "04e3f109111d": {
+    "file": "apps/mobile/src/i18n/translations/zh.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "050dac3b76b8": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": true,
+    "text": "@@ -767,8 +783,21 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput\n     ).pipe(Layer.provide(ThreadManagementService.layerWithLegacyImporter)),\n   ).pipe(Layer.provideMerge(stageProjectsAndWorkspaces));\n \n+  // No benchmark workspace is a jj working copy, so Git's status passes through.\n+  const layerGitStatusOnly = Layer.effect(\n+    JjStatusReader.JjStatusReader,\n+    Effect.map(JjStatusReader.JjStatusReader, (base) =>\n+      JjStatusReader.JjStatusReader.of({\n+        ...base,\n+        localStatus: Effect.fn(\"wireBench.JjStatusReader.localStatus\")(\n+          (_cwd, gitStatus) => gitStatus,\n+        ),\n+      }),\n+    ),\n+  ).pipe(Layer.provide(JjStatusReader.layer), Layer.provide(JjCli.layer));\n+\n   return Layer.mergeAll(\n     ThreadLaunchService.layer,\n     layerThreadWorktreeRestore,\n     VcsStatusBroadcaster.layer.pipe(\n       Layer.provide("
+  },
+  "055cd248912c": {
+    "file": "apps/server/src/orchestration-v2/CodexTurnContinuation.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "057e604dd0e5": {
+    "file": "apps/server/src/git/GitManager.ts",
+    "take": true
+  },
+  "05c2e928676b": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "060cd85e861f": {
+    "file": "apps/server/src/placement/LocalPlacement.test.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "06c78712b2e3": {
+    "file": "apps/mobile/src/features/home/useThreadListActions.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "074b3b4f46cd": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "075c4e97624d": {
+    "file": "apps/server/src/agentAwareness/ApnsProvider.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0764dc8832f2": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": true
+  },
+  "07ccfb09d294": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "07f16b09758d": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "084b764b565c": {
+    "file": "apps/server/src/mcp/McpHttpServer.ts",
+    "take": true,
+    "text": "@@ -1638,6 +1725,18 @@ const layerWorktreeToolkitRegistration = servedToolkitRegistration(\n   WorktreeHandlers.layer,\n ).pipe(Layer.provide(WorktreeMcpService.layer));\n \n+const layerJjToolkit = servedToolkitRegistration(JjToolkit, JjHandlers.layer);\n+\n const layerPreviewControlsRegistration = servedToolkitRegistration(\n   PreviewControlsToolkit,\n   PreviewControlsHandlers.layer,"
+  },
+  "085cdca69406": {
+    "file": "apps/web/src/components/followUps/followUps.logic.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0880d74c7796": {
+    "file": "apps/mobile/src/features/threads/floating-working-control.tsx",
+    "take": false
+  },
+  "09159ef21f01": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0922feecd587": {
+    "file": "apps/server/src/device/sshDeviceScript.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "094137e2c928": {
+    "file": "apps/server/src/orchestration-v2/CheckpointCaptureService.ts",
+    "take": true
+  },
+  "095777a754b9": {
+    "file": "scripts/mobile-update.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "09945264a456": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "09bfcf6499d2": {
+    "file": "apps/web/src/editorPreferences.ts",
+    "take": false
+  },
+  "09cdefbc7ddd": {
+    "file": "apps/mobile/src/features/threads/new-task-flow-provider.tsx",
+    "take": false
+  },
+  "0a07057cd79d": {
+    "file": "apps/mobile-nitro/src/features/thread/git/GitCommitScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0a162de7955d": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0a79f3cac5b6": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0aaa6cea912b": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0caa5845863a": {
+    "file": "packages/client-runtime/src/htmlRender/stateStore.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0cc2c70789b5": {
+    "file": "apps/server/src/project/SeparateProjectRegistry.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0cdec309b3da": {
+    "file": "docs/user/project-settings.md",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0cf00f3d79db": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true
+  },
+  "0d0b47b9c470": {
+    "file": "apps/server/src/orchestration-v2/ProviderSessionManager.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0d72978bf5cb": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0e041a85c5f1": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0e162248cba6": {
+    "file": "apps/server/src/orchestration-v2/CheckpointCaptureService.test.ts",
+    "take": true
+  },
+  "0e7da7ccef1b": {
+    "file": "apps/mobile/src/i18n/translations/pt-BR.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "0e8aae2ed44f": {
+    "file": "scripts/mobile-update.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "0f2e7fa5dd31": {
+    "file": "apps/server/src/checkpointing/CheckpointStore.ts",
+    "take": true
+  },
+  "0f40d1b65b70": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "0f7c16855a1a": {
+    "file": "apps/web/src/i18n/translations/de.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "1027b20af856": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "103e912d30c7": {
+    "file": "apps/mobile/src/features/threads/floating-working-control.tsx",
+    "take": false
+  },
+  "10adc3d446fa": {
+    "file": "apps/web/src/textGenerators.ts",
+    "take": false
+  },
+  "111cafad4ee4": {
+    "file": "apps/server/src/orchestration-v2/LostQuestionAsks.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "11aa758f8a5b": {
+    "file": "apps/mobile/src/features/keyboard/CommandPalette.tsx",
+    "take": false
+  },
+  "1233f7456ad1": {
+    "file": "apps/server/src/git/GitWorkflowService.ts",
+    "take": true
+  },
+  "128303d6c378": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "128303d6c378-2": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "1289295350ee": {
+    "file": "apps/server/src/resourceTelemetry/HostResources.test.ts",
+    "take": false
+  },
+  "128eea58f881": {
+    "file": "apps/server/src/server.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -90,6 +97,8 @@ import * as ProviderLatestVersions from \"@t3tools/provider-core/server/ProviderL\n import * as McpProviderSessions from \"@t3tools/provider-core/server/McpProviderSessions\";\n import * as OpenCodeRuntime from \"@t3tools/provider-opencode/server/OpenCodeRuntime\";\n import * as OpenCodeServerLedger from \"@t3tools/provider-opencode/server/OpenCodeServerLedger\";\n+import * as ProviderThreadEnvironment from \"./provider/ProviderThreadEnvironment.ts\";\n import * as ProviderHostLive from \"./provider/ProviderHostLive.ts\";\n import * as ProviderAutoUpdate from \"./provider/ProviderAutoUpdate.ts\";\n import * as ProviderMaintenanceRunner from \"./provider/providerMaintenanceRunner.ts\";"
+  },
+  "13130ac7c54f": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRestoreSafety.ts",
+    "take": true
+  },
+  "1336ef19113c": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "137e4326138a": {
+    "file": "apps/server/src/persistence/Migrations.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "137efcbd89ef": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "13aa31984059": {
+    "file": "packages/client-runtime/src/state/needsYouTriage.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "145e70039b00": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "jj-glue carries the three jj entries"
+  },
+  "14833ea55f49": {
+    "file": "apps/server/src/storageCleanup.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "14a265dec4f3": {
+    "file": "apps/server/src/auth/RpcAuthorization.ts",
+    "take": true
+  },
+  "15575d0232ff": {
+    "file": "apps/server/src/watches/AgentWatches.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1565c1aa05fc": {
+    "file": "docs/user/source-control.md",
+    "take": true,
+    "text": "@@ -76,6 +77,42 @@ The Pull requests page displays stack layer positions and navigation:\n - **Merge stack**: Merges the selected PR and every open layer below it together, respecting branch rules and merge queues.\n - **Rebase stack**: Updates remote branches bottom-to-top without modifying your local checkout (may rewrite history and restart checks).\n \n+## Jujutsu (jj)\n+\n+T3 Code works with [Jujutsu](https://jj-vcs.github.io/jj/) repositories when jj 0.46 or newer is\n+installed on the server. A repository with a `.jj` folder is treated as jj, including one that also\n+has a `.git` folder. Colocated repositories, the default for `jj git init` and `jj git clone`, keep\n+every Git feature as well.\n+\n+Every turn ends in a change of its own. When the agent commits its work with jj, T3 Code leaves it\n+alone. Otherwise T3 Code commits the files the turn changed and has your commit writer describe them,\n+so you can review, squash, or push each turn separately. Turns that fail are kept the same way,\n+marked in the description.\n+\n+Commits carry `T3-Thread` and `T3-Turn` trailers that link them to the thread and turn that made\n+them, including commits the agent makes itself. Turn this off per project in\n+**Settings → Source Control → Add T3 trailers to jj commits**. To keep the trailers out of a remote,\n+list it under **Strip T3 trailers when pushing to**; this applies to pushes T3 Code makes.\n+\n+Open **Version Control** in the thread details to see the stack from `trunk()` to your working copy.\n+From there you can describe, commit, squash, abandon, or edit a change, set bookmarks, fetch, rebase\n+onto trunk, push, open a pull request, and undo the last operation T3 Code ran. A change without a\n+bookmark is pushed as `t3code/<name>`. Agents can do the same through T3 Code's tools.\n+\n+Several threads can work in one checkout. Each turn keeps only the files it changed, using the\n+edits the agent reported. A file no turn can claim stays in the working copy and is listed in the\n+stack, where you can assign it to the thread. Reverting a thread with **Revert files too** removes\n+only that thread's changes, and waits until the other threads' turns in that checkout finish.\n+Changes T3 Code cannot attribute to the thread, such as a branch the agent merged in, stay.\n+**Undo last T3 operation** in the stack brings the files back; the conversation stays rewound.\n+\n+Forking a thread in a jj repository gives the fork a workspace of its own, starting below the\n+thread's working copy. If the working copy holds uncommitted files at that moment, the fork shares\n+the original thread's checkout instead. Merging the fork back moves its changes into the original thread's stack,\n+below its working copy, as long as no turn is running there. **Work in other repositories** in the stack lists this thread's changes in\n+every repository on the environment.\n+\n ## Issues\n \n Open **Issues** from the sidebar utility row or **Open issues** in the command palette to browse, filter, search, save views, comment, edit, and transition issues across GitHub, GitLab, Azure DevOps, Forgejo, Linear, and Jira Cloud."
+  },
+  "156943dfdfe4": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "157729cd844c": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "159bb2b61cb0": {
+    "file": "apps/server/src/git/GitWorkflowService.ts",
+    "take": true
+  },
+  "15c9eaf7d4ba": {
+    "file": "apps/server/src/provider/codexUsageLimits.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1606662d9c49": {
+    "file": "apps/server/src/provider/VendorCliInstallation.test.ts",
+    "take": false
+  },
+  "163067cc6e37": {
+    "file": "apps/mobile/src/native/useEnrichedLinkVariants.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "170721a10666": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "174b2fae0571": {
+    "file": "apps/mobile/src/features/review/ReviewCommentComposerSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "17ab087263e0": {
+    "file": "scripts/desktop-publish.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "17b1fb83cf8d": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "17b3cefbbc65": {
+    "file": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -213,10 +232,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {\n           pullRequests: !(offersGit && folderIsRepo) && visible.branch,\n           // A plain folder that tracks repositories is not asked to become one itself.\n           git:\n             offersGit &&\n             props.activeProjectName !== undefined &&\n             (folderIsRepo || (!tracksFolders && taskFolder === null)) &&\n             (visible.gitActions || (showChanges && folderIsRepo)),\n+          jj:\n+            props.gitCwd !== null &&\n+            props.vcsKind === \"jj\" &&\n+            (visible.branch || visible.gitActions || showChanges),\n           // Also for a project that tracks nothing: a thread can change a submodule.\n           repositories: offersGit && density !== \"essential\" && visible.repositories,\n         };"
+  },
+  "17bc16a64f43": {
+    "file": "apps/web/src/components/files/useHtmlRenderHost.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1817125cd7b8": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "18abf12a4cb0": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "18d1bff1def3": {
+    "file": "apps/mobile/src/i18n/translations/en.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "196a30f03135": {
+    "file": "apps/server/src/checkpointing/CheckpointStore.ts",
+    "take": true
+  },
+  "1a113c42f9ea": {
+    "file": "scripts/ci-pnpm-install.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1a407bbb4c8e": {
+    "file": "packages/provider-cursor/src/server/adapter.ts",
+    "take": true
+  },
+  "1ae084ac6e1a": {
+    "file": "apps/mobile/src/features/threads/PlacementWaitCard.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1ae49caae8ca": {
+    "file": "apps/web/src/speech/voiceInputSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "1b003d319430": {
+    "file": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+    "take": true
+  },
+  "1c01893f9159": {
+    "file": "packages/provider-opencode/src/server/toolItems.ts",
+    "take": true
+  },
+  "1c313b9a6eae": {
+    "file": "apps/server/src/cli/settings.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1c65338cd2ad": {
+    "file": "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1cd45a01694f": {
+    "file": "apps/server/src/world/TaskWorlds.test.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "1cf59defb74e": {
+    "file": "apps/web/src/components/settings/ProjectDefaultsSettings.tsx",
+    "take": true
+  },
+  "1d1ffa81d44b": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "1dbf3e9f0dd0": {
+    "file": "apps/desktop/src/dictation/DictationPill.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1e9e48c92b5f": {
+    "file": "apps/server/src/persistence/reconcileScheduledTaskPendingOutcomeId.ts",
+    "take": false
+  },
+  "1ebe989ea0af": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "1f41beab46f0": {
+    "file": "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+    "take": false
+  },
+  "1fa8bf9ec7c0": {
+    "file": "apps/web/src/components/settings/DictationKeySettings.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "1fb6a59cfab5": {
+    "file": "apps/server/src/provider/VendorCliInstallation.test.ts",
+    "take": false
+  },
+  "1ff6e805a56a": {
+    "file": "apps/mobile/src/features/threads/thread-find-feed.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2045a52eb37c": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "20bb622378d3": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "20fc51825b24": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": true
+  },
+  "216a3b2b9146": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "218f617566f8": {
+    "file": "apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "21cec491febf": {
+    "file": "apps/mobile/src/features/threads/ThreadFeed.tsx",
+    "take": false
+  },
+  "21f064d72b9d": {
+    "file": "packages/provider-opencode/src/server/toolItems.test.ts",
+    "take": true
+  },
+  "22171da3dbe1": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "229085602fb9": {
+    "file": "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "229f1dfe654d": {
+    "file": "apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "22b5a57cdf18": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "22ebb12a5cc6": {
+    "file": "apps/web/src/components/followUps/FollowUpGraphView.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "232558fa060f": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "23e985b50c00": {
+    "file": "packages/client-runtime/src/state/threadMoves.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "24328937592a": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "24fd531ac691": {
+    "file": "apps/server/src/git/GitWorkflowService.ts",
+    "take": true
+  },
+  "25ad5cd99fb9": {
+    "file": "apps/web/src/speech/useDictationShortcut.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2682ca2e908c": {
+    "file": "apps/web/src/components/settings/VoiceSettingsPanel.browser.test.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "299551b27283": {
+    "file": "apps/web/src/components/chat/MarkdownFollowUpLink.tsx",
+    "take": false
+  },
+  "2aa7c766f954": {
+    "file": "apps/server/src/testUtils/gitConfig.setup.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -8,9 +13,33 @@ const entries: ReadonlyArray<readonly [key: string, value: string]> = [\n   [\"init.defaultBranch\", \"main\"],\n ];\n \n const existing = Number(process.env.GIT_CONFIG_COUNT ?? \"0\");\n process.env.GIT_CONFIG_COUNT = String(existing + entries.length);\n entries.forEach(([key, value], index) => {\n   process.env[`GIT_CONFIG_KEY_${existing + index}`] = key;\n   process.env[`GIT_CONFIG_VALUE_${existing + index}`] = value;\n });\n+\n+// jj gets the same treatment: a fixed identity and no signing, instead of the\n+// developer's config, so jj fixtures never wait on an SSH agent.\n+if (process.env.T3_TEST_JJ_CONFIG === undefined) {\n+  const jjConfig = NodePath.join(NodeOS.tmpdir(), `t3-test-jj-${process.pid}.toml`);\n+  NodeFS.writeFileSync(\n+    jjConfig,\n+    '[user]\\nname = \"Test\"\\nemail = \"test@test.com\"\\n[signing]\\nbehavior = \"drop\"\\n[ui]\\npaginate = \"never\"\\n',\n+  );\n+  process.env.T3_TEST_JJ_CONFIG = jjConfig;\n+  process.env.JJ_CONFIG = jjConfig;\n+}"
+  },
+  "2b79c219230b": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2ba00df2f5ac": {
+    "file": "apps/mobile/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2c19b68fe66e": {
+    "file": "packages/contracts/src/orchestrationV2ShellWire.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2c232a6edba4": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2c362ca9d9bb": {
+    "file": "packages/contracts/src/environmentHttp.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2cde68051944": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2cf1d8ac3807": {
+    "file": "apps/web/src/components/followUps/useStartFollowUpThread.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2d7587398124": {
+    "file": "packages/client-runtime/src/state/vcs.ts",
+    "take": true,
+    "text": "@@ -427,6 +431,35 @@ export function createVcsEnvironmentAtoms<R, E>(\n       concurrency: vcsCommandConcurrency,\n       onSettled: invalidateRefs,\n     }),\n+    jjRunAction: createEnvironmentRpcCommand(runtime, {\n+      label: \"environment-data:vcs:jj-run-action\",\n+      tag: WS_METHODS.vcsJjRunAction,\n+      scheduler: vcsCommandScheduler,\n+      concurrency: vcsCommandConcurrency,\n+      onSettled: invalidateRefs,\n+    }),\n+    jjThreadWork: createEnvironmentRpcCommand(runtime, {\n+      label: \"environment-data:vcs:jj-thread-work\",\n+      tag: WS_METHODS.vcsJjThreadWork,\n+    }),\n+    jjAssignPaths: createEnvironmentRpcCommand(runtime, {\n+      label: \"environment-data:vcs:jj-assign-paths\",\n+      tag: WS_METHODS.vcsJjAssignPaths,\n+      scheduler: vcsCommandScheduler,\n+      concurrency: vcsCommandConcurrency,\n+    }),\n     refreshStatus: createEnvironmentRpcCommand(runtime, {\n       label: \"environment-data:vcs:refresh-status\",\n       tag: WS_METHODS.vcsRefreshStatus,"
+  },
+  "2daaa7ed613b": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2dd63f983293": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2df13cbcba16": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2e0711fd7b30": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2e99936346da": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2eb697d80974": {
+    "file": "apps/server/src/ws.ts",
+    "take": true
+  },
+  "2f37d734d6c3": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "2f67ebdd4385": {
+    "file": "apps/mobile/src/test-support/expo-crypto.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "2fff599b0b49": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "300a099f5e7e": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "30bfd9121e3b": {
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "take": true,
+    "text": "@@ -250,6 +275,13 @@ const RPC_AGGREGATES = {\n   [WS_METHODS.subscribeResourceTelemetry]: \"server\",\n   [WS_METHODS.vcsRefreshStatus]: \"vcs\",\n   [WS_METHODS.vcsPull]: \"git\",\n+  [WS_METHODS.vcsJjRunAction]: \"git\",\n+  [WS_METHODS.vcsJjAssignPaths]: \"git\",\n+  [WS_METHODS.vcsJjThreadWork]: \"git\",\n   [WS_METHODS.gitRunStackedAction]: \"vcs\",\n   [WS_METHODS.gitResolvePullRequest]: \"git\",\n   [WS_METHODS.gitPreparePullRequestThread]: \"git\","
+  },
+  "30db2d96902f": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "30dd7e93f894": {
+    "file": "apps/mobile/src/features/review/ReviewCommentComposerSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "30e0e76356a9": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3117265646f0": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "315af09b97eb": {
+    "file": "packages/provider-pi/src/server/adapter.ts",
+    "take": true
+  },
+  "31ad9cca6d1b": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "31d0c522b99b": {
+    "file": "apps/server/src/resourceTelemetry/HostPressure.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "322d0ac1b844": {
+    "file": "apps/server/src/orchestration-v2/CheckpointCaptureService.ts",
+    "take": true
+  },
+  "3275f5ff46c0": {
+    "file": "packages/contracts/src/rpc.ts",
+    "take": true
+  },
+  "32bc6e89963e": {
+    "file": "apps/server/src/review/ReviewService.ts",
+    "take": true
+  },
+  "33895f01a0e3": {
+    "file": "apps/mobile/src/state/thread-task-permissions.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "33f41907237d": {
+    "file": "packages/shared/src/t3McpToolPresentation.ts",
+    "take": true,
+    "text": "@@ -256,6 +260,13 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {\n     \"worktree-handoff\",\n   ),\n   t3_worktree_status: tool([\"Get\", \"Getting\", \"Got\", \"thread worktree status\"], \"worktree-status\"),\n+  t3_jj_status: tool([\"Read\", \"Reading\", \"Read\", \"the jj change stack\"], \"jj-status\"),\n+  t3_jj_action: tool([\"Run\", \"Running\", \"Ran\", \"a jj action\"], \"jj-action\"),\n+  t3_jj_thread_work: tool([\"Find\", \"Finding\", \"Found\", \"the thread's jj work\"], \"jj-status\"),\n   preview_status: tool([\"Get\", \"Getting\", \"Got\", \"preview browser status\"], \"browser\", \"browser\"),\n   preview_open: tool(\n     [\"Open\", \"Opening\", \"Opened\", \"a page in the preview browser\"],"
+  },
+  "33f9014d1f2a": {
+    "file": "packages/client-runtime/src/t3ToolSummary.ts",
+    "take": false
+  },
+  "342430ad1b19": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "34f026a0d9ca": {
+    "file": "apps/mobile/src/features/connection/oidcSignIn.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "35465dfb8ccf": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": true,
+    "text": "@@ -4685,14 +4909,11 @@ export default function ChatView(props: ChatViewProps) {\n                                     : {})}\n                                   autoEnvironmentLabel={autoEnvironmentLabel}\n                                   onAutoEnvironment={\n                                     draftId &&\n                                     !machineLocked &&\n                                     canAutoBalanceEnvironments &&\n                                     loadBalancingSettings.loadBalancingEnabled\n                                       ? onAutoEnvironmentStable\n                                       : undefined\n                                   }\n                                   availableEnvironments={logicalProjectEnvironments}\n+                                  jjCwd={vcsKind === \"jj\" ? gitCwd : null}\n                                   {...(isServerThread\n                                     ? {}\n                                     : {"
+  },
+  "354efb78cb1a": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "355f48cb9ddc": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "36397fc360d4": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3751720e072b": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true
+  },
+  "37a94c695cc0": {
+    "file": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+    "take": false
+  },
+  "37b11f6c294c": {
+    "file": "apps/server/src/orchestration-v2/ThreadTitleRefresh.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "38104735b99f": {
+    "file": "apps/mobile/src/features/threads/ThreadMoveStatus.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "381622d410f2": {
+    "file": "apps/mobile/src/features/voice-input/useFieldDictation.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "38d08f9975ff": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "38f54f2b581d": {
+    "file": "packages/provider-opencode/src/server/adapter.ts",
+    "take": true
+  },
+  "399d439186fa": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "39b0d8fcc960": {
+    "file": "apps/mobile/src/features/voice-input/useVoiceInputController.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "39c6734ef34e": {
+    "file": "apps/server/src/agentAwareness/ApnsProvider.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "39cc11f20469": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "39faee7314ce": {
+    "file": "apps/server/src/workspace/WorkspaceNaming.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "3a37a00cb605": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3a4bfc349158": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3ab3e94d053a": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3b5bb30b5c5e": {
+    "file": "apps/server/src/agentAwareness/NeedsYouNotifications.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "3bb6bdfc2c55": {
+    "file": "apps/mobile/src/state/use-selected-thread-requests.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3beb53870df7": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true,
+    "text": "@@ -1904,12 +1924,14 @@ function codexMcpServerNames(config: {\n   };\n }\n \n function codexThreadRuntimeParams(input: {\n   readonly threadId: ThreadId | null;\n   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;\n   readonly mcpServerNames?: CodexMcpServerNames;\n   readonly modelSelection?: { readonly model: string };\n   readonly runtimePolicy?: ProviderAdapter.ProviderAdapterRuntimePolicy;\n+  readonly threadEnvironment?: Readonly<Record<string, string>>;\n   readonly reasoningEffort?: string | undefined;\n   readonly backgroundCompaction: boolean;\n   readonly lateBackgroundCompaction: boolean;"
+  },
+  "3c6da5371c2f": {
+    "file": "apps/server/src/world/ThreadWorlds.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "3c98220fd9ae": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true
+  },
+  "3d2dd2c6978d": {
+    "file": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+    "take": true
+  },
+  "3d370a478ca0": {
+    "file": "apps/server/src/status/http.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "3e0ebeb480a9": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "3e73ee8a7fd7": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "3f82704fa39f": {
+    "file": "apps/mobile-nitro/src/features/thread/ViewedImages.tsx",
+    "take": false
+  },
+  "4000aea0a1dd": {
+    "file": "apps/server/src/project/ProjectExecution.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "40f1d86a3560": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "40feab40d947": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "41674b07288c": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4180d65a51ac": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": true,
+    "text": "@@ -27,12 +27,21 @@ import * as ServerConfig from \"../config.ts\";\n import * as DeviceService from \"../device/DeviceService.ts\";\n import * as ServerEnvironment from \"../environment/ServerEnvironment.ts\";\n import * as EnvironmentThemeService from \"../environmentTheme.ts\";\n import * as HomeWidgets from \"../homeWidgets.ts\";\n import * as GitManager from \"../git/GitManager.ts\";\n import * as GitWorkflowService from \"../git/GitWorkflowService.ts\";\n import * as IssueService from \"../issue/IssueService.ts\";\n import * as IssueTrackerConnections from \"../issue/IssueTrackerConnections.ts\";\n import * as IssueTrackerRegistry from \"../issue/IssueTrackerRegistry.ts\";\n+import * as JjCommitWriter from \"../jj/JjCommitWriter.ts\";\n+import * as JjStatusReader from \"../jj/JjStatusReader.ts\";\n+import * as JjThreadLayer from \"../jj/JjThreadLayer.ts\";\n+import * as JjThreadWork from \"../jj/JjThreadWork.ts\";\n+import * as JjTurnService from \"../jj/JjTurnService.ts\";\n+import * as JjWorkflow from \"../jj/JjWorkflow.ts\";\n import * as LaunchNotices from \"../mcp/LaunchNotices.ts\";\n import * as McpHttpServer from \"../mcp/McpHttpServer.ts\";\n import * as McpInvocationContext from \"../mcp/McpInvocationContext.ts\";"
+  },
+  "419e683ad510": {
+    "file": "packages/contracts/src/settings.ts",
+    "take": true,
+    "text": "@@ -1643,7 +1675,17 @@ export const ServerSettings = Schema.Struct({\n   pullRequestMergeMethod: Schema.NullOr(PullRequestMergeMethod).pipe(\n     Schema.withDecodingDefault(Effect.succeed(null)),\n   ),\n+  /** Whether jj commits T3 makes or its agents make carry T3-Thread and T3-Turn trailers. */\n+  jjCommitTrailers: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),\n+  /** Remotes whose pushes from T3 drop T3 trailers first; jj's evolog keeps them. */\n+  jjStripTrailersRemotes: Schema.Array(TrimmedNonEmptyString).pipe(\n+    Schema.withDecodingDefault(Effect.succeed([])),\n+  ),\n \n   // Schema.Unknown preserves unknown-driver configs across versions; see providerInstance.ts.\n   providerInstances: Schema.Record(ProviderInstanceId, ProviderInstanceConfig).pipe(\n     Schema.withDecodingDefault(Effect.succeed({})),"
+  },
+  "41ec64295ff4": {
+    "file": "packages/client-runtime/src/voice-input/controller.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "41fc111b7674": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": true,
+    "text": "@@ -16303,12 +16610,32 @@ export const makeClaudeAdapter = Effect.fn(\"makeClaudeAdapter\")(function* (\n             turnInput.nativeThreadHasTurns ?? turnInput.providerTurnOrdinal > 1;\n           const shouldResume =\n             resumeSessionAt !== undefined || openedWithResume || hasPersistedProviderTurn;\n+          const threadEnvironment = yield* (yield* ProviderThreadEnvironment).forThread(\n+            turnInput.threadId,\n+          );\n           const sdkSettings = withThreadSkillSettings(\n             launchArgSettings === undefined\n               ? undefined\n               : claudeSdkLaunchArgSettings(launchArgSettings),\n             mcpOverrides.sdkSettings,\n           );\n           const queryOptions = makeClaudeQueryOptions({\n             agentFeedback: turnInput.agentFeedback ?? \"off\",\n             modelSelection: turnInput.modelSelection,"
+  },
+  "4203e47d97ca": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestCompletions.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "423b21d0f6e8": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "423cc4780b04": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "42abc88d74f1": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "430b08282da6": {
+    "file": "apps/mobile/src/features/pages/PagesScreen.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "431debc5fb8d": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "436f3dced200": {
+    "file": "apps/web/src/components/Sidebar.browser.test.tsx",
+    "take": false
+  },
+  "43b68a43b396": {
+    "file": "apps/mobile/src/features/voice-input/useSubmitThroughSession.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "443ccf1534fd": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true
+  },
+  "444bf6e21099": {
+    "file": "apps/server/src/mcp/McpHttpServer.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "44b747d108b0": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "44b747d108b0-2": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "44e7c5c9f596": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "45a61b131e2e": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "46645d058ef2": {
+    "file": "apps/web/src/speech/voiceInputSession.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "46883448a6fd": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "4688e53c38a3": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "46948b7afd31": {
+    "file": "apps/mobile/src/features/threads/NewTaskContextPickerScreens.tsx",
+    "take": false
+  },
+  "46d7bcdc857c": {
+    "file": "apps/web/src/components/settings/KeybindingsSettings.logic.ts",
+    "take": false
+  },
+  "472aee1cd886": {
+    "file": "apps/web/src/components/chat/AssistantInlineReplies.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "47634a499a14": {
+    "file": "packages/client-runtime/src/state/threadExecution.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "476ceeae3235": {
+    "file": "apps/server/src/agentAwareness/needsYouRules.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "477b0b54afa2": {
+    "file": "apps/mobile-nitro/src/features/thread/git/GitCommitScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "482216fb4de8": {
+    "file": "apps/mobile/src/components/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "485758d6bcc6": {
+    "file": "packages/provider-opencode/src/server/toolItems.ts",
+    "take": true
+  },
+  "487fd8bc498d": {
+    "file": "apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "489e2b043d82": {
+    "file": "apps/server/src/project/SeparateProjectRegistry.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "48c411977c93": {
+    "file": "apps/server/src/provider/ProviderRegistry.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "48f9b2c795b6": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "490b0e48c29e": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4913a9b02362": {
+    "file": "packages/contracts/package.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "492e0f63b9a3": {
+    "file": "packages/client-runtime/src/work-log/presentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "49541181cdd1": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "495b6b4ed1dc": {
+    "file": "apps/web/src/components/followUps/QuoteFollowUpDialog.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "496202b6ca43": {
+    "file": "apps/server/src/peer/PeerMcpClient.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "4a0bf8d597bf": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "4a15ee2e0d07": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4a3c7cdf7263": {
+    "file": "packages/contracts/src/settings.ts",
+    "take": true
+  },
+  "4a3c7cdf7263-2": {
+    "file": "packages/contracts/src/settings.ts",
+    "take": true
+  },
+  "4aacb3e03065": {
+    "file": "apps/web/src/i18n/translations/ja.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "4ac802f0fb97": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "4cdcdfdfc12e": {
+    "file": "apps/server/src/mcp/toolkits/project/handlers.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "4ddba5f92ac2": {
+    "file": "apps/server/src/mcp/McpHttpServer.ts",
+    "take": true,
+    "text": "@@ -1750,10 +1849,15 @@ export const layerTools = Layer.mergeAll(\n   layerHomeWidgetToolkit,\n   layerPreviewControlsRegistration,\n   layerWorktreeToolkitRegistration,\n+  layerJjToolkit,\n   layerPullRequestsToolkit,\n   layerIssuesToolkit,\n   layerDeviceToolkit,\n   layerHtmlToolkit,\n   layerMessageToolkit,\n );\n "
+  },
+  "4e020102b009": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "4ebdfd5c86d5": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4ec3a18ea8b6": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4f4a044cf45a": {
+    "file": "apps/web/src/components/needsYou/AskReplyNotices.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "4fa03a9f2f06": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "4ff0c23b9da6": {
+    "file": "apps/web/src/components/chat/ChatOverlayHosts.tsx",
+    "take": true
+  },
+  "502c8f1851d0": {
+    "file": "apps/server/src/auth/OidcSignIn.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "50ea4e974106": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "516be74fc0d6": {
+    "file": "packages/contracts/src/settingsCli.ts",
+    "take": false
+  },
+  "517bb03d1565": {
+    "file": "apps/web/src/components/settings/settingsSearch.ts",
+    "take": true
+  },
+  "525f5dfc322a": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "52704fef88fb": {
+    "file": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "52b660fba014": {
+    "file": "apps/server/src/device/SimlockDeviceHost.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5389d9b2372a": {
+    "file": "apps/mobile/vitest.config.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "53d3c0eb4c61": {
+    "file": "apps/mobile/src/features/voice-input/useSubmitThroughSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "53da0932ba25": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "540b9d2df2e8": {
+    "file": "apps/mobile-nitro/src/features/thread/dictation.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "55aa591b3415": {
+    "file": "apps/server/src/git/sharedCheckoutGuard.test.ts",
+    "take": true
+  },
+  "55b01ce2d746": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true
+  },
+  "55ba450b75ae": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "55c56d13bccf": {
+    "file": "apps/mobile/src/Stack.tsx",
+    "take": false
+  },
+  "5611104f6d72": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRestoreSafety.ts",
+    "take": true
+  },
+  "5695416176ab": {
+    "file": "apps/server/src/observability/Metrics.ts",
+    "take": false
+  },
+  "56cd84ed3b92": {
+    "file": "apps/server/src/world/looseFiles.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "56fb7bf602ac": {
+    "file": "packages/shared/src/followUpLinks.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "570bbde1a4e6": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true
+  },
+  "571b96c5a006": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5731eb7fe746": {
+    "file": "packages/contracts/src/settings.ts",
+    "take": true
+  },
+  "57745d96036d": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "58119d40a068": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "58800644c461": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5881d5b6aacd": {
+    "file": "apps/mobile/src/features/pages/HtmlRenderPageRow.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "58ca4c884d3f": {
+    "file": "apps/mobile/src/features/voice-input/voiceInputSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5918dd387463": {
+    "file": "apps/server/src/git/GitWorkflowService.test.ts",
+    "take": true,
+    "note": "imports for the jj test; blame credits an upstream commit"
+  },
+  "592cb2698b96": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "594eeafed752": {
+    "file": "apps/mobile/src/features/follow-ups/FollowUpsScreen.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "59637c0a6334": {
+    "file": "apps/mobile/src/features/threads/CodexOverloadRetryCard.tsx",
+    "take": false
+  },
+  "59993e27f74e": {
+    "file": "patches/provider-session-requests.md",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "59df2fd6f444": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "59ea25c0ad1d": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5a1d82536035": {
+    "file": "apps/mobile/src/lib/enrichedLinkPresentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5a4917780ae0": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5ad8cd8e64e3": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5ae3b8b82ca9": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5b7cd505de4c": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5ba01cca7d87": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5d4a7a81a754": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5d84c3629ed1": {
+    "file": "apps/server/src/mcp/McpToolAccess.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5dae9fcb1942": {
+    "file": "apps/web/src/i18n/translations/sv.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "5e443d83ca6e": {
+    "file": "apps/mobile/src/features/threads/QuestionAttachments.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5e9ae48d38e0": {
+    "file": "apps/server/src/mcp/toolkits/world/handlers.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5eec30e6331f": {
+    "file": "apps/desktop/src/dictation/MacDictationKeyProcess.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5f253a23204b": {
+    "file": "apps/web/src/components/needsYou/TriagePage.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5f446a945869": {
+    "file": "apps/web/src/components/Sidebar.logic.ts",
+    "take": false
+  },
+  "5f95856e799d": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "5f97709e7a6d": {
+    "file": "apps/server/src/world/worldStatus.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "5fa4b4d707a0": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "5fb2ee65a83b": {
+    "file": "apps/mobile/src/features/threads/NewTaskDraftScreen.tsx",
+    "take": false
+  },
+  "606ad7e5a4f7": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "60bac6fd28e3": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": true
+  },
+  "61144c41f05b": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false
+  },
+  "618d33a9ee9c": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "619c0f9ed812": {
+    "file": "patches/release-lease.md",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "61ac75843f1e": {
+    "file": "apps/web/src/components/followUps/FollowUpDetail.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "61edb45719d6": {
+    "file": "apps/web/src/speech/useDictationShortcut.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "62be16bd9dac": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "636a2a622e0c": {
+    "file": "apps/web/src/components/settings/settingsSearch.ts",
+    "take": false
+  },
+  "63de30474729": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true,
+    "text": "@@ -41,6 +41,8 @@ import * as ProjectStore from \"./ProjectStore.ts\";\n import type * as ProviderAdapter from \"@t3tools/provider-core/server/ProviderAdapter\";\n import { ProviderSessionManagerV2 } from \"./ProviderSessionManager.ts\";\n import { RuntimePolicyAboveCeilingError, RuntimePolicyV2 } from \"./RuntimePolicy.ts\";\n+import { VcsTurnHooks } from \"./VcsTurnHooks.ts\";\n import * as ThreadCommandExecutor from \"./ThreadCommandExecutor.ts\";\n \n export const ROLLBACK_FAILED_MESSAGE ="
+  },
+  "63ed1da11843": {
+    "file": "apps/web/src/components/chat/TimelineWorkGroupRows.tsx",
+    "take": false
+  },
+  "640376eeeee6": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "6447b385c069": {
+    "file": "apps/desktop/src/dictation/DesktopDictation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "64528b73c2ab": {
+    "file": "packages/client-runtime/src/t3ToolSummary.ts",
+    "take": false
+  },
+  "648da5962d43": {
+    "file": "apps/mobile/src/features/threads/new-task-placement.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "64c97d2e235a": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6536eb90533f": {
+    "file": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+    "take": true
+  },
+  "658552ddc06b": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "65e15b038e79": {
+    "file": "apps/web/src/speech/useEnvironmentSpeechInput.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6658b3bbc607": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6661df8b6f98": {
+    "file": "apps/web/src/components/chat/WatchedPullRequests.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "669dc465471c": {
+    "file": "apps/mobile-nitro/src/state/threadRequests.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "66d110a8317b": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "6707bdb97ab3": {
+    "file": "apps/server/src/device/SimlockDeviceHost.test.ts",
+    "take": false
+  },
+  "67585259778a": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "67f86d39c704": {
+    "file": "packages/contracts/src/git.ts",
+    "take": true
+  },
+  "6800896ce64e": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "68036d657c77": {
+    "file": "apps/server/src/ws.ts",
+    "take": true,
+    "text": "@@ -3441,6 +3572,7 @@ const layerWsRpc = (\n     }),\n     layerVcsStatusAndWorkspaceWsRpc,\n     layerTerminalWsRpc,\n+    layerForkWsRpc,\n     Layer.effectContext(\n       Effect.gen(function* () {\n         const currentSessionId = currentSession.sessionId;"
+  },
+  "68654294bf88": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.ts",
+    "take": true
+  },
+  "687e6793f2be": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "68db405e0d19": {
+    "file": "packages/provider-opencode/src/server/adapter.ts",
+    "take": true
+  },
+  "690daf0ee929": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "691154a4563c": {
+    "file": "packages/provider-opencode/src/server/toolItems.test.ts",
+    "take": true
+  },
+  "69212388f1b4": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6967e457bf67": {
+    "file": "apps/mobile-nitro/src/features/voice/dictationField.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "69750363e443": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6a8cd013240c": {
+    "file": "apps/mobile/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6aae896813ea": {
+    "file": "packages/contracts/src/environmentHttp.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6c10eacf29a4": {
+    "file": "apps/mobile-nitro/src/features/thread/ComposerNotice.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6c451e2b7aae": {
+    "file": "apps/server/src/mcp/OrchestratorMcpService.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6c69997d5bf3": {
+    "file": "apps/mobile/src/features/pull-requests/usePullRequestReviewDraft.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6c9b2d363a50": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6cc78e557958": {
+    "file": "apps/web/src/components/chat/UserMessageContextChips.tsx",
+    "take": false
+  },
+  "6d5c9e9752f9": {
+    "file": "apps/server/src/htmlRender/HtmlRenderIndex.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6e459df1e14b": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6e77169f71ea": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6e8d2dab14b0": {
+    "file": "apps/server/src/htmlRender/HtmlRenderBridge.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6ebe09f41ab8": {
+    "file": "apps/mobile/src/features/follow-ups/FollowUpCaptureScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6edfe53e3ba6": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "6f9127d86ac5": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "6fbe417b70c9": {
+    "file": "apps/server/src/provider/ClaudeAuth.test.ts",
+    "take": false
+  },
+  "6fd5dfaa1d1a": {
+    "file": "apps/web/src/components/ThreadNotificationCoordinator.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6feb53ac1ba4": {
+    "file": "apps/web/src/components/needsYou/askReply.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "6ff0960cbca9": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "704a15705188": {
+    "file": "apps/server/src/mcp/toolkits/project/handlers.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7099d5f58884": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "709f2ccda58c": {
+    "file": "apps/server/src/auth/OidcSignIn.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "70befb92f6ce": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "70bf563d8569": {
+    "file": "packages/client-runtime/src/state/workspaces.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7120157fef0c": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": true
+  },
+  "7163e24e752c": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "721e6a255581": {
+    "file": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "72518b1a41bf": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "72541e4e577c": {
+    "file": "apps/mobile/src/Stack.tsx",
+    "take": false
+  },
+  "7288fdbf9e27": {
+    "file": "apps/web/src/components/settings/settingsSearch.ts",
+    "take": false
+  },
+  "729d9b33f5a2": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "72ceefc9ca1b": {
+    "file": "apps/server/src/orchestration-v2/CheckpointCaptureService.ts",
+    "take": true,
+    "text": "@@ -108,6 +119,20 @@ export const layer: Layer.Layer<\n         });\n       }\n \n+      // jj working copies seal the turn's files first; the checkpoint records\n+      // `@` after the seal, so reverting to this turn keeps its own change.\n+      // A side chat shares its parent's checkout, so it must not seal the parent's edits.\n+      if (!sideChat) {\n+        yield* vcsTurnHooks.sealTurn({\n+          threadId: input.threadId,\n+          runId: run.id,\n+          ordinal: run.ordinal,\n+          cwd: scope.cwd,\n+          failed: run.status === \"failed\",\n+        });\n+      }\n       const capturedAt = yield* DateTime.now;\n       const baselineOrdinalWithinScope = Math.max(0, run.ordinal - 1);\n       const isPreserved = (ordinalWithinScope: number) =>"
+  },
+  "72f38e6b9f97": {
+    "file": "packages/provider-opencode/src/server/toolItems.ts",
+    "take": true
+  },
+  "736b096a339a": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "739678dd8de4": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "739fc6ab7e2f": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "73d5dda7b9a7": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "74947a1ac435": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "751e937a3f4f": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7581bfa6720d": {
+    "file": "apps/mobile/src/features/follow-ups/useStartFollowUpThread.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "75fe35309cee": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "76400a5dbdf7": {
+    "file": "apps/mobile-nitro/src/features/voice/DictationNotice.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7645d1be43fa": {
+    "file": "apps/mobile-nitro/src/features/settings/scheduledTaskDraft.ts",
+    "take": false
+  },
+  "766a5dd509d8": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "76d5bff66431": {
+    "file": "apps/web/src/i18n/translations/ru.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "76fdd2711f87": {
+    "file": "apps/server/src/peer/PeerLinks.test.ts",
+    "take": false
+  },
+  "770e57038378": {
+    "file": "apps/server/src/scheduledTasks/ScheduledTaskService.interval.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7749b2a8cf48": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "782c60148d82": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "784d87783e7f": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "78606dc41c7b": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "786a2d973434": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "78e3f4871895": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "78f1c5f34897": {
+    "file": "apps/web/src/components/sidebar/SidebarWorlds.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "79574a7fe864": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "796ac6df6099": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true
+  },
+  "79852d71bf1c": {
+    "file": "apps/mobile/src/features/settings/SettingsThreadRowsRouteScreen.tsx",
+    "take": false
+  },
+  "79e96a09c156": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestCompletions.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "79eef3db09be": {
+    "file": "apps/server/testkit/ScheduledTaskHarness.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7a0740847ee9": {
+    "file": "apps/server/src/capsules/ThreadMoves.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "7aa47fcd6eb7": {
+    "file": "apps/server/src/checkpointing/CheckpointStore.ts",
+    "take": true
+  },
+  "7ae7200cd686": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7af319d86624": {
+    "file": "apps/server/src/orchestration-v2/RestartDelegatedRuns.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7b17f814b1db": {
+    "file": "apps/server/src/orchestration-v2/ThreadAsk.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7b2e38deb799": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7b2ff12d469e": {
+    "file": "apps/mobile/src/features/shortcuts/appShortcuts.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7b7c6a44dbf4": {
+    "file": "packages/client-runtime/src/work-log/t3ToolSentences.ts",
+    "take": false
+  },
+  "7b8d2dd6071d": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7bdd94dfcc35": {
+    "file": "apps/mobile/src/features/threads/thread-find-feed.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7c0a0335eaa8": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7ca3a62e5242": {
+    "file": "apps/web/src/components/pages/PageListRow.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7cd00f38455f": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7d7b99a2e8f4": {
+    "file": "apps/web/src/questionAttachments.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7d7c6a989a31": {
+    "file": "packages/contracts/src/orchestrationV2.ts",
+    "take": true
+  },
+  "7d9b71937c7b": {
+    "file": "apps/mobile/src/features/review/ReviewCommentComposerSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7dbb8312728f": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7e6433d879da": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": true
+  },
+  "7eb2d1de6574": {
+    "file": "apps/server/src/orchestration-v2/CheckpointCaptureService.ts",
+    "take": true,
+    "text": "@@ -21,6 +21,8 @@ import * as CheckpointService from \"./CheckpointService.ts\";\n import * as EventSink from \"./EventSink.ts\";\n import * as IdAllocator from \"@t3tools/provider-core/server/IdAllocator\";\n import * as ProjectionStore from \"./ProjectionStore.ts\";\n+import { VcsTurnHooks } from \"./VcsTurnHooks.ts\";\n import { makeInterruptResultTurnItem } from \"./runInterruptResult.ts\";\n import * as ThreadCommandExecutor from \"./ThreadCommandExecutor.ts\";\n "
+  },
+  "7ed3b3bda47f": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "7f55cb48d2e3": {
+    "file": ".calder/ci.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "7fa3591a25e4": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "7fa3591a25e4-2": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "7fd68283e68d": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "808b9216a884": {
+    "file": "apps/server/src/review/ReviewService.ts",
+    "take": true
+  },
+  "80ae8665b532": {
+    "file": "apps/mobile/src/features/voice-input/voiceInputSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "80b567280c09": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "81517daae7fa": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "81969fd56a7f": {
+    "file": "apps/mobile/src/features/review/ReviewCommentComposerSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "81c87606cedd": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.navigation.browser.test.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "81f9a31c1020": {
+    "file": "apps/mobile/src/lib/enrichedLinkPresentation.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "820fdad3978b": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": true,
+    "text": "@@ -280,17 +296,37 @@ const layerGit = Layer.mergeAll(GitManager.layer, PullRequestReviewGuideService.\n   Layer.provideMerge(layerPullRequestsAndIssues),\n );\n \n-const layerGitWorkflow = GitWorkflowService.layer.pipe(Layer.provideMerge(layerGit));\n+const layerGitWorkflow = Layer.mergeAll(\n+  GitWorkflowService.layer,\n+  JjStatusReader.layer.pipe(Layer.provideMerge(JjCli.layer)),\n+).pipe(Layer.provideMerge(layerGit));\n \n const layerVcsStatusAndTasks = Layer.mergeAll(\n   VcsStatusBroadcaster.layer.pipe(Layer.provide(VcsStatusBroadcaster.layerAutoPullPolicy)),\n   TaskFolders.layer,\n ).pipe(Layer.provideMerge(layerGitWorkflow));\n \n-const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerVcsStatusAndTasks));\n+const layerManagedWorkspaces = ManagedWorkspaces.layer.pipe(\n+  Layer.provideMerge(layerVcsStatusAndTasks),\n+);\n+\n+const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerManagedWorkspaces));\n+\n+const layerForkToolServices = Layer.mergeAll(JjWorkflow.layer, JjThreadWork.layer).pipe(\n+  Layer.provideMerge(JjTurnService.layer),\n+  Layer.provideMerge(JjCommitWriter.layer),\n+  Layer.provideMerge(JjThreadLayer.layer),\n+  Layer.provideMerge(layerRuntime),\n+);\n \n const layerPeerCore = Layer.mergeAll(PeerLinks.layer, HandoffGit.layer).pipe(\n-  Layer.provideMerge(layerRuntime),\n+  Layer.provideMerge(layerForkToolServices),\n );\n \n const layerPeerClients = PeerMcpClient.layer.pipe(Layer.provideMerge(layerPeerCore));"
+  },
+  "82342c6d74d6": {
+    "file": "apps/web/src/components/chat/durableOutboxPresentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8297736483c9": {
+    "file": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+    "take": true
+  },
+  "82a594c1af0a": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRestoreSafety.ts",
+    "take": true
+  },
+  "831e66611207": {
+    "file": "apps/mobile/src/features/threads/ThreadRouteScreen.tsx",
+    "take": true
+  },
+  "834fc5270d6c": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "83e9382590aa": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "846b1c064ac2": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true
+  },
+  "84a1f19fb205": {
+    "file": "apps/web/src/components/settings/settingsSearch.ts",
+    "take": false
+  },
+  "84e353a39e77": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true
+  },
+  "852d7c5192dd": {
+    "file": "apps/mobile-nitro/vitest.config.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8558e9aa8cc3": {
+    "file": "apps/web/src/hooks/useScratchProject.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "85bea4d55091": {
+    "file": "apps/server/src/workspace/removedJjWorkspaces.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "874daaae7f55": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "880f13dc3570": {
+    "file": "apps/web/src/components/Sidebar.browser.test.tsx",
+    "take": false
+  },
+  "881f8b3597aa": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8823ce72b964": {
+    "file": "patches/worlds.md",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "8861ee32b623": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "88b1890a8d9d": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestDiscussionScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "88d1660e1bc0": {
+    "file": "apps/server/src/auth/RpcAuthorization.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "89b7e723e131": {
+    "file": "apps/server/src/world/looseFiles.test.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "8ae326dec17e": {
+    "file": "apps/server/src/mcp/McpHttpServer.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8b5c9973111c": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8b7d774790e0": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -316,8 +317,32 @@ import {\n import { canShareGroup, newGroupFor } from \"./threadGroups.ts\";\n import { planThreadDeletion } from \"./ThreadDeletion.ts\";\n import type * as ProviderAdapter from \"@t3tools/provider-core/server/ProviderAdapter\";\n import * as ServerSettings from \"../serverSettings.ts\";\n import { limitRecoveryCommand } from \"./usageLimitRecovery.ts\";\n+import { VcsTurnHooks } from \"./VcsTurnHooks.ts\";\n \n const isMessageQuestionAnswer = Schema.is(\n   Schema.Union([TrimmedNonEmptyString, Schema.NonEmptyArray(TrimmedNonEmptyString)]),"
+  },
+  "8b8cdd70a1cb": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.ts",
+    "take": true
+  },
+  "8c93979ddc7e": {
+    "file": "apps/web/src/components/pages/PagesPage.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8cbadbe17926": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8cc0103525fb": {
+    "file": "apps/mobile/src/components/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "8d0236e4fa0a": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "8d3b9937c582": {
+    "file": "packages/client-runtime/src/voice-input/controller.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "8d42e9639f33": {
+    "file": "apps/web/src/components/chat/DurableOutboxStrip.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8d77a171cc1b": {
+    "file": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+    "take": true
+  },
+  "8ddf1435cd33": {
+    "file": "packages/contracts/src/rpc.ts",
+    "take": true,
+    "text": "@@ -2180,6 +2368,47 @@ const WsVcsInitRpc = Rpc.make(WS_METHODS.vcsInit, {\n   error: Schema.Union([VcsError, EnvironmentAuthorizationError]),\n });\n \n+const WsVcsJjRunActionRpc = Rpc.make(WS_METHODS.vcsJjRunAction, {\n+  payload: JjRunActionInput,\n+  success: JjRunActionResult,\n+  error: Schema.Union([JjActionError, EnvironmentAuthorizationError]),\n+});\n+\n+const WsVcsJjThreadWorkRpc = Rpc.make(WS_METHODS.vcsJjThreadWork, {\n+  payload: JjThreadWorkInput,\n+  success: JjThreadWorkResult,\n+  error: Schema.Union([JjActionError, EnvironmentAuthorizationError]),\n+});\n+\n+const WsVcsJjAssignPathsRpc = Rpc.make(WS_METHODS.vcsJjAssignPaths, {\n+  payload: JjAssignPathsInput,\n+  success: JjAssignPathsResult,\n+  error: Schema.Union([JjActionError, EnvironmentAuthorizationError]),\n+});\n+\n const WsReviewGetBranchCommitsRpc = Rpc.make(WS_METHODS.reviewGetBranchCommits, {\n   payload: ReviewBranchCommitsInput,\n   success: ReviewBranchCommitsResult,"
+  },
+  "8e22810f8b85": {
+    "file": "apps/web/src/durableCommandOutboxDelivery.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8e6b4a1f1e5b": {
+    "file": "apps/mobile/src/Stack.tsx",
+    "take": true,
+    "text": "@@ -69,13 +71,18 @@ import { GitBranchesSheet } from \"./features/threads/git/GitBranchesSheet\";\n import { GitCommitSheet } from \"./features/threads/git/GitCommitSheet\";\n import { GitConfirmSheet } from \"./features/threads/git/GitConfirmSheet\";\n import { GitOverviewSheet } from \"./features/threads/git/GitOverviewSheet\";\n+import { JjStackSheet } from \"./features/threads/git/JjStackSheet\";\n import { ThreadPullRequestsSheet } from \"./features/threads/ThreadPullRequestsSheet\";\n import { ThreadGroupEditSheet } from \"./features/threads/ThreadGroupEditSheet\";\n import { ThreadAgentsSheet } from \"./features/threads/ThreadAgentsSheet\";\n import { LinkedThreadSheet } from \"./features/threads/LinkedThreadSheet\";\n import { ThreadGuestShareSheet } from \"./features/threads/ThreadGuestShareSheet\";\n import { ThreadWorkspaceSheet } from \"./features/threads/ThreadWorkspaceSheet\";\n import { ThreadHandoffSheet } from \"./features/threads/ThreadHandoffSheet\";\n import { ThreadBackgroundWorkSheet } from \"./features/threads/ThreadBackgroundWorkSheet\";\n import { ThreadQueueSheet } from \"./features/threads/ThreadQueueControl\";\n import {"
+  },
+  "8e8b0a8e496a": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false
+  },
+  "8f3124fd7432": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true,
+    "text": "@@ -261,6 +271,41 @@ export const make = Effect.gen(function* () {\n   const automaticFetchInterval = yield* VcsAutomaticFetchInterval;\n   const autoPullPolicy = yield* VcsAutoPullPolicy;\n   const workflow = yield* GitWorkflowService.GitWorkflowService;\n+  const jjStatus = yield* JjStatusReader.JjStatusReader;\n+  // jj working copies add their jj block; one without a Git worktree has no remote status.\n+  const localStatusFor = (cwd: string, options?: Parameters<typeof workflow.localStatus>[1]) =>\n+    jjStatus.localStatus(cwd, workflow.localStatus({ cwd }, options));\n+  const remoteStatusFor = (cwd: string, options?: Parameters<typeof workflow.remoteStatus>[1]) =>\n+    Effect.flatMap(jjStatus.isJjWithoutGit(cwd), (jjWithoutGit) =>\n+      jjWithoutGit ? Effect.succeed(null) : workflow.remoteStatus({ cwd }, options),\n+    );\n+  const currentBranchFor = (cwd: string) =>\n+    Effect.flatMap(jjStatus.isJjWithoutGit(cwd), (jjWithoutGit) =>\n+      jjWithoutGit ? Effect.succeed(null) : workflow.currentBranch(cwd),\n+    );\n   const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;\n   const fs = yield* FileSystem.FileSystem;\n   const path = yield* Path.Path;"
+  },
+  "8f5f649f0a86": {
+    "file": "apps/server/src/settingsAccess.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "8f838400d2a8": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "8f9b671fec2e": {
+    "file": "packages/client-runtime/src/state/vcs.ts",
+    "take": true
+  },
+  "9006b0d2f76f": {
+    "file": "apps/mobile/src/features/follow-ups/FollowUpRouteScreen.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "900bb1836cda": {
+    "file": "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -43,6 +42,10 @@ import * as McpToolAccessTestkit from \"../../McpToolAccess.testkit.ts\";\n import * as WorktreeMcpService from \"../../WorktreeMcpService.ts\";\n import * as WorktreeHandlers from \"./handlers.ts\";\n import { WorktreeToolkit } from \"./tools.ts\";\n+import * as JjStatusReader from \"../../../jj/JjStatusReader.ts\";\n+import * as JjCli from \"../../../vcs/JjCli.ts\";\n \n const projectId = ProjectId.make(\"project:task-folders\");\n const threadId = ThreadId.make(\"thread:handoff\");"
+  },
+  "90758647cd97": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "90989c8a2d24": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true
+  },
+  "90d47c76935c": {
+    "file": "apps/server/src/provider/AgentContextBudget.test.ts",
+    "take": true,
+    "text": "@@ -89,16 +99,21 @@ import * as AnalyticsService from \"../telemetry/AnalyticsService.ts\";\n import * as TerminalManager from \"../terminal/Manager.ts\";\n import * as TextGeneration from \"../textGeneration/TextGeneration.ts\";\n import * as GitVcsDriver from \"../vcs/GitVcsDriver.ts\";\n+import * as JjCli from \"../vcs/JjCli.ts\";\n import * as VcsDriverRegistry from \"../vcs/VcsDriverRegistry.ts\";\n import * as VcsProcess from \"../vcs/VcsProcess.ts\";\n import * as VcsProjectConfig from \"../vcs/VcsProjectConfig.ts\";\n import * as VcsStatusBroadcaster from \"../vcs/VcsStatusBroadcaster.ts\";\n import * as WorkflowForge from \"../workflows/WorkflowForge.ts\";\n import * as LayoutCommandApprovals from \"../workspace/LayoutCommandApprovals.ts\";\n+import * as ManagedWorkspaces from \"../workspace/ManagedWorkspaces.ts\";\n import * as TaskFolders from \"../workspace/TaskFolders.ts\";\n import * as TaskFolderStore from \"../workspace/TaskFolderStore.ts\";\n import * as WorkspaceFolders from \"../workspace/WorkspaceFolders.ts\";\n import * as WorkspacePaths from \"../workspace/WorkspacePaths.ts\";\n import { buildCodexAdditionalContext } from \"./CodexDeveloperInstructions.ts\";\n import * as DocumentText from \"./DocumentText.ts\";\n import * as ModelManifest from \"./ModelManifest.ts\";"
+  },
+  "9102b5ae06e5": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": true
+  },
+  "91ac08027749": {
+    "file": "apps/server/src/world/WorldfsClient.testkit.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "91fd42ce4031": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "926c980f61c8": {
+    "file": "apps/mobile/src/features/threads/QuestionAttachments.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "92764bd62c32": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9324fdfbda29": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "933819f4b8f8": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.browser.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "935784a97ab5": {
+    "file": "packages/client-runtime/src/connection/environmentModes.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "935e387f98f1": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "93e575af798b": {
+    "file": "apps/mobile/src/features/voice-input/DictationField.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "944695dbc892": {
+    "file": "packages/provider-opencode/src/server/toolItems.ts",
+    "take": true
+  },
+  "94598e9191a3": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "94613173cd3f": {
+    "file": "patches/needs-you.md",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "94eec3a5a0e8": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "94f1f8df079f": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false
+  },
+  "95221f3a7b0e": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9541bfa16c87": {
+    "file": "apps/web/src/questionAttachments.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "954928d608bf": {
+    "file": "packages/shared/src/testing/isolatedTestFiles.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "956bbab465e4": {
+    "file": "apps/mobile-nitro/src/features/thread/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "96fd3df855cd": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestDiscussionScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "97192de25a75": {
+    "file": "apps/server/src/mcp/OrchestratorMcpService.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "984f06394dd7": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true
+  },
+  "98b15f954e93": {
+    "file": "apps/server/src/scheduledTasks/ScheduledTaskService.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "98b2301c7980": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "98b9efa8d768": {
+    "file": "apps/server/src/mcp/toolkits/project/tools.ts",
+    "take": false,
+    "note": "Hauke's workspaces patch"
+  },
+  "98bec8c2690e": {
+    "file": "apps/mobile/src/features/threads/git/GitCommitSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "99495cf4e302": {
+    "file": "apps/web/src/i18n/translations/ko.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "994bf4bd933b": {
+    "file": "packages/contracts/src/orchestrationV2ShellWire.ts",
+    "take": false
+  },
+  "998efe07760e": {
+    "file": "apps/server/src/preview/ServerBrowser.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "9a4c708a4926": {
+    "file": "apps/server/src/auth/RpcAuthorization.ts",
+    "take": true,
+    "text": "@@ -233,6 +254,11 @@ export const RPC_REQUIRED_SCOPES = {\n   [WS_METHODS.worktreeSetupCancel]: AuthOrchestrationOperateScope,\n   [WS_METHODS.subscribeResourceTelemetry]: AuthDiagnosticsReadScope,\n   [WS_METHODS.vcsRefreshStatus]: AuthOrchestrationReadScope,\n+  [WS_METHODS.vcsJjRunAction]: AuthSourceControlWriteScope,\n+  [WS_METHODS.vcsJjAssignPaths]: AuthSourceControlWriteScope,\n+  [WS_METHODS.vcsJjThreadWork]: AuthOrchestrationReadScope,\n   [WS_METHODS.gitResolvePullRequest]: AuthOrchestrationReadScope,\n   [WS_METHODS.vcsListRefs]: AuthOrchestrationReadScope,\n   [WS_METHODS.reviewGetBranchCommits]: AuthFilesystemReadScope,"
+  },
+  "9be9ae0ebfa8": {
+    "file": "apps/mobile/src/i18n/translations/de.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "9c13148176a1": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9c6023758d02": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9cd938d89158": {
+    "file": "apps/web/src/components/chat/WatchedPullRequests.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "9cf13452cf06": {
+    "file": "apps/mobile-nitro/src/state/threadRequests.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9d2867f9e1ee": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "9d80af1c7a53": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "9db87258892d": {
+    "file": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -54,6 +53,11 @@ import {\n   THREAD_DETAILS_PANEL_LABEL_CLASS,\n } from \"./threadDetailsPanelStyles\";\n import { Menu, MenuPopup } from \"../ui/menu\";\n+import { JjStackControl } from \"../JjStackControl\";\n \n interface ThreadDetailsPanelProps extends Pick<\n   ComponentProps<typeof ThreadDetailsCard>,"
+  },
+  "9db9522dbdf3": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "9ddf353a70fc": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.ts",
+    "take": true
+  },
+  "9e22b5ad4276": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9e9512e59d8f": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": true
+  },
+  "9ef541cb0fea": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "9f359e806aa9": {
+    "file": "apps/web/src/components/needsYou/TriageCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9f4a30c0e87e": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9f74163801e8": {
+    "file": "apps/web/src/components/pullRequest/PullRequestSummaryTab.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9fea2ca975f9": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "9ffbfc1db114": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a02c5de5a53e": {
+    "file": "packages/provider-opencode/src/server/toolItems.ts",
+    "take": true
+  },
+  "a0318867faf7": {
+    "file": "scripts/mobile-testflight.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a079fd4a0e66": {
+    "file": "apps/web/src/textGenerators.ts",
+    "take": false
+  },
+  "a0866712de11": {
+    "file": "apps/server/src/persistence/Migrations/111_DropSkillPacks.test.ts",
+    "take": false
+  },
+  "a0afcdf101f3": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a0b0a6632de5": {
+    "file": "apps/web/src/speech/useDictationShortcut.browser.test.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a11ab6ff042a": {
+    "file": "apps/server/src/resourceTelemetry/HostResources.test.ts",
+    "take": false
+  },
+  "a1886c74f018": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a19301347f04": {
+    "file": "apps/web/src/speech/useDictationShortcut.browser.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a1d8fa789c32": {
+    "file": "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+    "take": true
+  },
+  "a1e6bddd7f59": {
+    "file": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+    "take": true
+  },
+  "a266f707a8b2": {
+    "file": "apps/web/src/i18n/translations/fr.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "a3027d90fe6f": {
+    "file": "apps/web/src/components/settings/ProjectDefaultsSettings.tsx",
+    "take": true
+  },
+  "a33c8f05e58e": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a387bd398eff": {
+    "file": "apps/server/src/world/worldHook.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "a3a47448d9ca": {
+    "file": "apps/web/src/components/files/ArtifactPreviewPanel.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a3c6ff5cc5d7": {
+    "file": "apps/web/src/components/chat/ThreadWorldPanel.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a3d6fb11669a": {
+    "file": "apps/server/src/git/GitManager.ts",
+    "take": true
+  },
+  "a65f25d74eda": {
+    "file": "scripts/fork-lockfile.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a6a02590f1bc": {
+    "file": "apps/web/src/components/pullRequest/PullRequestTimelineTab.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a6cf085865f9": {
+    "file": "apps/web/src/i18n/translations/en.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "a794c8c78cc5": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a79c977023dc": {
+    "file": "apps/server/src/git/GitWorkflowService.ts",
+    "take": true
+  },
+  "a7a1a8f5fc1e": {
+    "file": "apps/server/src/mcp/McpHttpServer.ts",
+    "take": true,
+    "text": "@@ -110,8 +113,21 @@ import {\n   PreviewSnapshotToolkit,\n   PreviewStandardToolkit,\n } from \"./toolkits/preview/tools.ts\";\n+import * as JjHandlers from \"./toolkits/jj/handlers.ts\";\n+import { JjToolkit } from \"./toolkits/jj/tools.ts\";\n import * as WorktreeHandlers from \"./toolkits/worktree/handlers.ts\";\n import { WorktreeToolkit } from \"./toolkits/worktree/tools.ts\";\n import * as WorktreeMcpService from \"./WorktreeMcpService.ts\";\n import * as PullRequestsHandlers from \"./toolkits/pullRequests/handlers.ts\";\n import * as ToolSearchHandlers from \"./toolkits/toolSearch/handlers.ts\";"
+  },
+  "a7c332271d2a": {
+    "file": "packages/contracts/src/rpc.ts",
+    "take": true,
+    "text": "@@ -2795,6 +3024,30 @@ export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthori\n   { error: EnvironmentAuthorizationError },\n ) {}\n \n+/** The fork's RPCs. The server serves them from a handler layer of their own (apps/server/src/ws.ts). */\n+export const ForkWsRpcGroup = RpcGroup.make(\n+  WsVcsJjRunActionRpc,\n+  WsVcsJjAssignPathsRpc,\n+  WsVcsJjThreadWorkRpc,\n+).middleware(RpcScopeAuthorization);\n+\n export const WsRpcGroup = RpcGroup.make(\n   WsIssuesListRpc,\n   WsIssuesSummariesRpc,"
+  },
+  "a7fd34047965": {
+    "file": "apps/mobile/src/widgets/useSubscriptionUsage.test.ts",
+    "take": false
+  },
+  "a8307c67377a": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a86c6bea6e01": {
+    "file": "apps/mobile/src/lib/enrichedLinkPresentation.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a8a55629583c": {
+    "file": "apps/server/src/project/SeparateProjectPaths.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a9209c79df46": {
+    "file": "apps/server/src/htmlRender/HtmlRender.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "a967f0a17b59": {
+    "file": "apps/mobile-nitro/src/state/pullRequestReviewDrafts.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "a96bb8fc2194": {
+    "file": "packages/contracts/src/rpc.ts",
+    "take": true,
+    "text": "@@ -609,6 +687,13 @@ export const WS_METHODS = {\n   vcsCreateRef: \"vcs.createRef\",\n   vcsSwitchRef: \"vcs.switchRef\",\n   vcsInit: \"vcs.init\",\n+  vcsJjRunAction: \"vcs.jj.runAction\",\n+  vcsJjAssignPaths: \"vcs.jj.assignPaths\",\n+  vcsJjThreadWork: \"vcs.jj.threadWork\",\n \n   gitRunStackedAction: \"git.runStackedAction\",\n   gitResolvePullRequest: \"git.resolvePullRequest\","
+  },
+  "aa3e10a32c93": {
+    "file": "apps/mobile/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "aa44f6568232": {
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "aa484b3c5c19": {
+    "file": "packages/shared/src/git.ts",
+    "take": true,
+    "text": "@@ -400,6 +400,9 @@ function toRemoteStatusPart(status: VcsStatusResult): VcsStatusRemoteResult {\n function toLocalStatusPart(status: VcsStatusResult): VcsStatusLocalResult {\n   return {\n     isRepo: status.isRepo,\n+    ...(status.kind === undefined ? {} : { kind: status.kind }),\n+    ...(status.jj === undefined ? {} : { jj: status.jj }),\n     ...(status.sourceControlProvider\n       ? { sourceControlProvider: status.sourceControlProvider }\n       : {}),"
+  },
+  "aa5f96a947c6": {
+    "file": "apps/mobile-nitro/src/features/voice/DictationInput.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "aadd80271e49": {
+    "file": "apps/mobile/src/features/home/useThreadListActions.ts",
+    "take": false
+  },
+  "ab195fc065b1": {
+    "file": "apps/web/src/speech/useTextFieldSpeech.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ab372766b98d": {
+    "file": "scripts/setup-worktree.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ab59292a6d8a": {
+    "file": "apps/web/src/components/BranchToolbar.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -94,9 +95,11 @@ import { MiddleTruncate } from \"./ui/middle-truncate\";\n import { ComposerSurface } from \"./chat/ComposerSurface\";\n import { useComposerMenuProps } from \"./chat/composerEventScope\";\n import { cn } from \"~/lib/utils\";\n \n import { observeResize } from \"~/lib/observeResize\";\n import { SharedTooltipTrigger } from \"./ui/shared-tooltip\";\n+import { JjStackControl } from \"./JjStackControl\";\n import { textDirection } from \"~/textDirection\";\n \n const isClipboardApiUnavailableError = Schema.is(ClipboardApiUnavailableError);"
+  },
+  "ab6a809ff995": {
+    "file": "apps/web/src/components/BranchToolbar.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -170,6 +181,10 @@ interface BranchToolbarProps {\n   trailing?: ReactNode;\n   availableEnvironments?: readonly EnvironmentOption[];\n   onEnvironmentChange?: (environmentId: EnvironmentId) => void;\n+  /** A jj checkout shows its stack in the composer strip instead of a branch. */\n+  jjCwd?: string | null;\n }\n \n function showWorkspaceContextMenu(event: ReactMouseEvent, workspacePath: string, m: M) {"
+  },
+  "ab8c7bbf848f": {
+    "file": "packages/contracts/package.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "abb3608b21dc": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "abb501b3ea8b": {
+    "file": "apps/web/src/questionAttachments.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "abd278e9f62f": {
+    "file": "apps/mobile/src/features/voice-input/useVoiceInputController.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "abf89dd0bdab": {
+    "file": "apps/web/src/components/chat/ThreadDetailsUsage.logic.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ac2f7b9c71ea": {
+    "file": "apps/server/src/mcp/toolkits/worktree/handlers.test.ts",
+    "take": true
+  },
+  "ac6010fbfc65": {
+    "file": "apps/server/src/observedImageSnapshot.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "acfba3f520ca": {
+    "file": "apps/web/src/components/chat/WatchedPullRequests.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ad54dde3d633": {
+    "file": "apps/mobile/src/components/AssistantCitationSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ad60d5fea22f": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ada98c5d1054": {
+    "file": "apps/web/src/components/chat/ChatComposer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ae4df33209a9": {
+    "file": "apps/web/src/components/usage/UsagePage.refresh.browser.test.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ae510e833ac1": {
+    "file": "apps/mobile-nitro/src/features/thread/git/GitCommitScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ae5a50f7329f": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "af1b3e94bd5b": {
+    "file": "packages/provider-pi/src/server/adapter.ts",
+    "take": true
+  },
+  "af2aa7999c0b": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "af3bc94e788e": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "af6126af6515": {
+    "file": "docs/user/composer.md",
+    "take": true
+  },
+  "afa3c87413de": {
+    "file": "apps/server/testkit/PullRequestServiceHarness.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "afa46171aaa8": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b05052c6560f": {
+    "file": "apps/server/src/provider/ClaudeAuth.test.ts",
+    "take": false
+  },
+  "b06bf9047e6c": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b07016c58542": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -434,8 +463,11 @@ export const layer: Layer.Layer<\n               (candidate.status === \"ready\" || candidate.runId !== null),\n           ),\n       );\n+      // A jj working copy reverts only this thread's work, and leaves submodules alone.\n+      const vcsOwnsRevert =\n+        input.restoreFiles !== false && (yield* vcsTurnHooks.ownsFileRevert(scope.cwd));\n       const restoredWithWorktree =\n-        taskFolder !== null\n+        taskFolder !== null || vcsOwnsRevert\n           ? []\n           : yield* Effect.filter(changedWithoutTarget, (submodule) =>\n               checkpoints.hasSnapshot({ cwd: submodule.cwd, checkpointRef: checkpoint.ref }),"
+  },
+  "b0757116aa53": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true
+  },
+  "b0bc13aa36fe": {
+    "file": "scripts/refresh-pnpm-deps-hashes.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b117b13591b6": {
+    "file": "apps/mobile/src/features/voice-input/useVoiceInputController.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b14b1d359574": {
+    "file": "apps/mobile/src/features/follow-ups/FollowUpBoard.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b16294c676ee": {
+    "file": "apps/server/src/persistence/Migrations/111_DropSkillPacks.ts",
+    "take": false
+  },
+  "b1dde7d154fd": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b1e29b0295e6": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b26be1c4a88d": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": true
+  },
+  "b2ddfad58ac7": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b34d1c5cad21": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b37af80bc6a6": {
+    "file": "apps/web/src/components/chat/ThreadPagesControl.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b3ccaf7d3658": {
+    "file": "apps/server/src/orchestration-v2/ProviderSessionManager.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b3e7c55f2f13": {
+    "file": "apps/mobile-nitro/src/state/threadRequests.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b40bfbe37e24": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b45d1ecaf270": {
+    "file": "apps/server/src/http.test.ts",
+    "take": false
+  },
+  "b4873d097e96": {
+    "file": "apps/mobile/src/i18n/translations/es.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "b4b5188b033f": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b4dc48a45521": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b4ef8ef4a62e": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b5889c636197": {
+    "file": "apps/web/src/components/settings/ScheduledTasksSettings.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b61e23e12bf4": {
+    "file": "apps/web/src/i18n/translations/pt-BR.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "b64c024a023e": {
+    "file": "apps/server/src/storageCleanup.test.ts",
+    "take": false
+  },
+  "b671ebf04099": {
+    "file": "apps/mobile/src/i18n/translations/ru.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "b7086c2f79f8": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b7136a1f2c93": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b73b5dbf0b3e": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b777d81c0ca6": {
+    "file": "apps/mobile/src/features/voice-input/useVoiceInputController.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b7de7de14832": {
+    "file": "apps/server/src/world/TaskWorlds.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "b81b2fbfd46c": {
+    "file": "apps/server/src/provider/antigravityUsageLimits.test.ts",
+    "take": false
+  },
+  "b870d99c29fa": {
+    "file": "packages/contracts/package.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b89423133f34": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "b8ba96ae3219": {
+    "file": "apps/mobile/src/features/threads/QuestionAttachments.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "b8cda5b20df0": {
+    "file": "packages/contracts/package.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "b92fc7d0b490": {
+    "file": "apps/server/src/htmlRender/HtmlRender.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ba01fad7910c": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "ba01fad7910c-2": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "ba01fad7910c-3": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "ba1d4f6383e4": {
+    "file": "apps/web/src/components/chat/ThreadPlacementChip.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ba7976a04a4a": {
+    "file": "packages/provider-acp/src/server/adapter.ts",
+    "take": true
+  },
+  "babd4fff36ec": {
+    "file": "apps/web/src/components/GitActionsControl.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "bb906f0fe8c2": {
+    "file": "apps/mobile/src/features/threads/ThreadFindBar.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "bb9258a97453": {
+    "file": "apps/web/src/durableCommandOutbox.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "bbd83943bb2c": {
+    "file": "flake.nix",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "bc623bf8db86": {
+    "file": "apps/server/src/checkpointing/CheckpointStore.ts",
+    "take": false
+  },
+  "bca274010cb8": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "bd6006d41265": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -322,7 +320,7 @@ import {\n   makeSubagentConversationArtifacts,\n   subagentThreadTitle,\n } from \"@t3tools/provider-core/server/subagentProjection\";\n \n+import { ProviderThreadEnvironment } from \"@t3tools/provider-core/server/threadEnvironment\";\n import {\n   CLAUDE_DEFAULT_INSTANCE_ID,\n   CLAUDE_PROVIDER,"
+  },
+  "bdd85f455232": {
+    "file": "apps/server/src/capsules/shelvedDir.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "bdebdbdce793": {
+    "file": "apps/server/src/cloud/servicePreflight.test.ts",
+    "take": false
+  },
+  "bf1775308a58": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c0addd0b0163": {
+    "file": "apps/mobile/src/state/thread-task-permissions.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c21e2ff1312d": {
+    "file": "apps/mobile/src/features/threads/HtmlRenderWebView.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c25221655dc5": {
+    "file": "apps/mobile/src/i18n/translations/ko.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "c294db0f29c8": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c2bc86f84b41": {
+    "file": "apps/mobile/src/features/threads/new-task-flow-provider.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c2f90d8f98aa": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c300413c9d5a": {
+    "file": "apps/server/src/server.ts",
+    "take": true
+  },
+  "c37ee809550b": {
+    "file": "apps/web/src/components/chat/ChatOverlayHosts.tsx",
+    "take": true
+  },
+  "c39dca022498": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c3bbc0eba0be": {
+    "file": "apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c3f6d5cfadf8": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c4b41e3d0187": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c4daeceea439": {
+    "file": "apps/web/src/components/settings/ProjectDefaultsSettings.tsx",
+    "take": true
+  },
+  "c5340c9b9def": {
+    "file": "apps/server/src/provider/CodexProbeEnvironment.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c55a3a793d3b": {
+    "file": "apps/web/src/hooks/useThreadActionMenu.ts",
+    "take": false
+  },
+  "c5c793e2b1e6": {
+    "file": "apps/mobile-nitro/src/state/threadRequests.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c5d414b86294": {
+    "file": "packages/client-runtime/src/state/worlds.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c5f3dd1c525a": {
+    "file": "apps/web/src/components/chat/WatchedPullRequests.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c60a8633ea29": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": true,
+    "text": "@@ -1920,6 +2029,18 @@ export default function ChatView(props: ChatViewProps) {\n   }, [environmentId, gitStatusCwd, liveIsGitRepo]);\n   const knownIsGitRepo = liveIsGitRepo ?? recallCheckoutIsRepo(environmentId, gitStatusCwd);\n   const isGitRepo = knownIsGitRepo ?? true;\n+  const vcsKind = gitStatusQuery.data?.kind;\n   // A plain folder holding tracked repositories has turn diffs without being a Git repository.\n   const diffAvailable =\n     isGitRepo ||"
+  },
+  "c687a6951296": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c6aad630d543": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c74377307d16": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c79b3f9b5693": {
+    "file": "apps/server/src/watches/AgentWatches.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c7a23d3f80fe": {
+    "file": "apps/server/src/placement/Placement.test.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "c7a2c5304403": {
+    "file": "packages/client-runtime/src/htmlRender/host.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c89007ec0eb4": {
+    "file": "apps/mobile/src/lib/enrichedLinkPresentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "c9232c61ec45": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "c95df24f29de": {
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "take": false
+  },
+  "c99f59d0d8ae": {
+    "file": "apps/server/src/device/SimlockDeviceHost.test.ts",
+    "take": false
+  },
+  "ca2bd78de05d": {
+    "file": "apps/server/src/server.ts",
+    "take": true,
+    "text": "@@ -554,17 +622,26 @@ const layerVcs = Layer.empty.pipe(\n   Layer.provideMerge(\n     VcsStatusBroadcaster.layer.pipe(\n       Layer.provide(layerGitWorkflow),\n+      Layer.provide(JjStatusReader.layer.pipe(Layer.provide(JjCli.layer))),\n       // The orchestration runtime also consumes the broadcaster (run\n       // finalization), so the policy cannot read the store from the runtime's\n       // output.\n       Layer.provide(\n         VcsStatusBroadcaster.layerAutoPullPolicy.pipe(Layer.provide(ProjectStore.layer)),\n       ),\n     ),\n   ),\n );\n \n+// One JjCli instance, so seals, reverts and actions share its working-copy locks.\n+const layerJj = Layer.mergeAll(JjWorkflow.layer, JjThreadWork.layer, JjStatusReader.layer).pipe(\n+  Layer.provideMerge(JjTurnService.layer),\n+  Layer.provideMerge(JjCommitWriter.layer),\n+  Layer.provideMerge(JjThreadLayer.layer),\n+  Layer.provideMerge(JjCli.layer),\n+  Layer.provide(Layer.merge(ProjectionStoreV2.layer, ProjectStore.layer)),\n+);\n+\n const layerCheckpointStore = CheckpointStore.layer.pipe(Layer.provide(layerVcsDriverRegistry));\n \n const layerPortScanner = PortScanner.layer.pipe("
+  },
+  "ca3115f96e4a": {
+    "file": "apps/web/src/components/needsYou/NeedsYouTriageButton.tsx",
+    "take": false
+  },
+  "ca373c169787": {
+    "file": "apps/mobile/src/features/home/ThreadListFilters.tsx",
+    "take": false
+  },
+  "ca39df75b7af": {
+    "file": "apps/server/src/placement/Placement.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "cadd385c10c2": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "cb19cabd1516": {
+    "file": "apps/web/src/speech/browserVoiceInput.browser.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "cb223ef9c260": {
+    "file": "apps/web/src/i18n/translations/zh.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "cbd5750d5dbf": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "cbffc71df62f": {
+    "file": "apps/server/src/mcp/OrchestratorMcpService.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "cc4ec118b185": {
+    "file": "apps/mobile/src/i18n/translations/sv.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "cd11debe75dc": {
+    "file": "apps/server/src/peer/PeerLinks.test.ts",
+    "take": false
+  },
+  "cd2724c78f37": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "cd8c7416592f": {
+    "file": "apps/web/src/components/chat/inlineReplies.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "cde6a1b068d8": {
+    "file": "apps/server/src/ws.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ce5a825db8cf": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ce7f04d6df4b": {
+    "file": "apps/web/src/components/chat/HtmlRenderPageDialog.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "cebade42dd75": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -35,6 +53,14 @@ import {\n   linkedPullRequestMenuIcon,\n   linkedPullRequestMenuSubtitle,\n } from \"./ThreadGitControls.logic\";\n+import { jjBreadcrumb, jjPushState, jjStackViewFromStatus } from \"./git/jj-stack-presentation\";\n \n const NO_LINKED_PULL_REQUESTS: ReadonlyArray<ThreadPullRequestLink> = [];\n "
+  },
+  "cecba06d5099": {
+    "file": "apps/server/src/world/TaskWorldCollaboration.test.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "cf852788a09b": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d00b81da03d0": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d0309cae1f8d": {
+    "file": "apps/mobile/src/features/needs-you/TriageScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d057ebc41beb": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d05db516b8c4": {
+    "file": "packages/client-runtime/src/voice-input/controller.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d0f81ed7cfb4": {
+    "file": "apps/mobile/src/i18n/translations/ja.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "d13d695c3977": {
+    "file": "apps/server/src/workspace/WorkspaceNaming.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d156ad2ffcfb": {
+    "file": "apps/server/src/testUtils/gitConfig.setup.ts",
+    "take": true
+  },
+  "d15c6a349d03": {
+    "file": "apps/web/src/speech/useEnvironmentSpeechInput.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d16101f18904": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": true
+  },
+  "d22206971880": {
+    "file": "apps/server/src/orchestration-v2/ThreadMoveDispatch.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d2e0a2585a53": {
+    "file": "apps/web/src/components/settings/TextGeneratorsSettings.tsx",
+    "take": false
+  },
+  "d34a6ba2e96a": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d3641222392b": {
+    "file": "apps/web/src/components/chat/BackgroundTaskTimes.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d365bd749446": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d39d227d0c66": {
+    "file": "apps/web/src/components/settings/EnvironmentModesSettings.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d3a998afe3da": {
+    "file": "apps/web/src/components/chat/WatchedPullRequests.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d3c948764346": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d40905eb2bc8": {
+    "file": "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d4195d1b8d84": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.test.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d47064c64368": {
+    "file": "apps/mobile/src/features/follow-ups/followUpPresentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d4bbc67c36cb": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d503636df2fc": {
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "take": false,
+    "note": "agent awareness, follow-ups and needs-you RPC aggregates"
+  },
+  "d53921bbbb16": {
+    "file": "apps/web/src/components/chat/useComposerSend.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d59f26ca6649": {
+    "file": "apps/web/src/components/chat/trainNetworkExperience.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d5a24b4df6f1": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d5b0d8566346": {
+    "file": "apps/web/src/components/chat/ComposerPendingUserInputPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d5c9587d75ec": {
+    "file": "apps/mobile/src/i18n/translations/fr.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "d5eade867f4d": {
+    "file": "apps/mobile/src/features/threads/QuestionAttachments.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d6102982be38": {
+    "file": "apps/server/src/git/GitManager.ts",
+    "take": true
+  },
+  "d652bb0f8981": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d669e7fe9940": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d6f7a89c612f": {
+    "file": "apps/mobile-nitro/src/features/thread/git/GitCommitScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d6fc936ea353": {
+    "file": "apps/server/src/orchestration-v2/ObservedImageDeletion.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d6fcbeef63c1": {
+    "file": "apps/mobile/src/features/workflows/WorkflowRunRouteScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d71c68a28aab": {
+    "file": "apps/mobile-nitro/src/features/issues/IssueEditScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d74d9c890f7d": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestDiscussionScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d7d011bed9e5": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d80ac3f260d0": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d84155d9ea05": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "d98c5fb7d82e": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "d98dea93b12e": {
+    "file": "apps/server/src/ws.ts",
+    "take": true,
+    "text": "@@ -1227,9 +1265,86 @@ const PROVIDER_STATUS_DEBOUNCE_MS = 200;\n \n // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.\n const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);\n+// Fork RPCs register in a layer of their own, so upstream's handler map merges without conflicts.\n+const ServerForkWsRpcGroup = ForkWsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);\n+const ServerUpstreamWsRpcGroup = ServerWsRpcGroup.omit(\n+  WS_METHODS.vcsJjRunAction,\n+  WS_METHODS.vcsJjAssignPaths,\n+  WS_METHODS.vcsJjThreadWork,\n+);\n \n-type ServerWsRpc = RpcGroup.Rpcs<typeof ServerWsRpcGroup>;\n-const serverWsRpcs = Array.from(ServerWsRpcGroup.requests.values());\n+const layerForkWsRpc = ServerForkWsRpcGroup.toLayer(\n+  Effect.gen(function* () {\n+    const jjWorkflow = yield* JjWorkflow.JjWorkflow;\n+    const jjTurns = yield* JjTurnService.JjTurnService;\n+    const jjThreadWork = yield* JjThreadWork.JjThreadWork;\n+    return ServerForkWsRpcGroup.of({\n+      [WS_METHODS.vcsJjRunAction]: (input) => jjWorkflow.runAction(input),\n+      [WS_METHODS.vcsJjThreadWork]: (input) =>\n+        jjThreadWork.find(input.threadId).pipe(Effect.map((repositories) => ({ repositories }))),\n+      [WS_METHODS.vcsJjAssignPaths]: (input) =>\n+        jjTurns.assignPaths(input).pipe(Effect.map((assigned) => ({ assigned }))),\n+    });\n+  }),\n+);\n+\n+type ServerWsRpc = RpcGroup.Rpcs<typeof ServerUpstreamWsRpcGroup>;\n+const serverWsRpcs = Array.from(ServerUpstreamWsRpcGroup.requests.values());\n \n const pickServerWsRpcGroup = <const Tags extends ReadonlyArray<ServerWsRpc[\"_tag\"]>>(\n   tags: Tags,"
+  },
+  "d9b06d997196": {
+    "file": "apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "da1cb659c6e1": {
+    "file": "packages/shared/src/t3McpToolPresentation.ts",
+    "take": true,
+    "text": "@@ -44,6 +44,9 @@ export type T3McpToolSummaryAction =\n   | \"worktree-handoff\"\n   | \"worktree-list\"\n   | \"worktree-status\"\n+  | \"jj-status\"\n+  | \"jj-action\"\n   | \"project-list\"\n   | \"project-read\"\n   | \"project-create\""
+  },
+  "da77eb76fb10": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "da80b9e9a105": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "db029c910f79": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "db26223a5daf": {
+    "file": "apps/server/src/agentAwareness/NeedsYouNotifications.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "db89e675d74d": {
+    "file": "apps/server/src/persistence/reconcileScheduledTaskPendingOutcomeId.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dbce26552c10": {
+    "file": "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dbd47d74b657": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dc499fb48a20": {
+    "file": "apps/web/src/components/MachineRoom.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dc80a8253697": {
+    "file": "apps/server/src/threadControl/ThreadControl.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dccfcecde625": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestReviewSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "dcea9e1f63ec": {
+    "file": "apps/server/src/mcp/toolkits/project/handlers.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dd573f737cc7": {
+    "file": "apps/web/src/connection/environmentModes.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "dddd7f1c0abf": {
+    "file": "scripts/fork-reconciliation-report.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "de41e588d9a3": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -556,8 +613,23 @@ export const layer: Layer.Layer<\n                 providerThreadTurns,\n                 restoreFiles,\n               });\n-      if (restoreFiles) {\n-        yield* checkpoints.restore({ targets: restoreTargets, scopes: [scope, ...ownTargets] });\n+      if (vcsOwnsRevert) {\n+        yield* vcsTurnHooks.revertFiles({\n+          threadId: input.threadId,\n+          cwd: scope.cwd,\n+          checkpointRef: checkpoint.ref,\n+        });\n+      }\n+      if (restoreFiles && fileTargets.length > 0) {\n+        yield* checkpoints.restore({ targets: fileTargets, scopes: [scope, ...ownTargets] });\n       }\n       // Lock against full-row thread writes that could restore the old native session after rollback.\n       const committed = yield* threadCommands.withLock("
+  },
+  "de71fdccfffd": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true
+  },
+  "de8e05c057fe": {
+    "file": "apps/mobile/src/features/settings/scheduledTaskDraft.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "deab223ebf21": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.test.ts",
+    "take": true
+  },
+  "deb0fc8267dc": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ded199733e98": {
+    "file": "apps/mobile-nitro/src/features/thread/RequestCards.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "def593b1f615": {
+    "file": "packages/provider-core/src/server/usageLimits.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "df0d5b816004": {
+    "file": "apps/mobile/src/features/review/ReviewCommentComposerSheet.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "df527761f187": {
+    "file": "apps/mobile/src/Stack.tsx",
+    "take": true
+  },
+  "df81e9a038c3": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "dfb682f1bdc2": {
+    "file": "apps/web/src/components/settings/SidebarRowLayoutRow.tsx",
+    "take": false
+  },
+  "dfbfb39e5067": {
+    "file": "packages/provider-pi/src/server/adapter.ts",
+    "take": true
+  },
+  "e04de807acdf": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": true
+  },
+  "e096f2fb5be1": {
+    "file": "apps/web/src/components/settings/ProjectDefaultsSettings.tsx",
+    "take": true
+  },
+  "e0eae8faab30": {
+    "file": "apps/web/src/state/vcs.ts",
+    "take": true
+  },
+  "e14ce0021471": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "e265928d33a5": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e3412e8a5693": {
+    "file": "apps/mobile/src/lib/composerChipPresentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e36992f7d9c0": {
+    "file": "apps/mobile-nitro/src/features/voice/voiceSession.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "e3a41e310b5e": {
+    "file": "apps/web/src/components/sidebar/SidebarEnvironmentModeMenu.tsx",
+    "take": false
+  },
+  "e40052d8917b": {
+    "file": "apps/server/src/checkpointing/CheckpointStore.test.ts",
+    "take": true
+  },
+  "e40c865075da": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "e49159f9bcb3": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e4a1b9e13384": {
+    "file": "apps/server/src/threadControl/ThreadControl.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e5832515c1e1": {
+    "file": "apps/server/src/orchestration-v2/ProjectionRecovery.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e5919f5ee4aa": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e5c15d823451": {
+    "file": "packages/client-runtime/src/t3ToolSummary.ts",
+    "take": true
+  },
+  "e5d45d555d40": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "e64e4d50e5a1": {
+    "file": "packages/provider-acp/src/server/adapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e710534794b4": {
+    "file": "apps/mobile/src/features/threads/PendingUserInputCard.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "e71389f94e3b": {
+    "file": "apps/mobile/src/features/threads/ThreadGitControls.tsx",
+    "take": true
+  },
+  "e724e31cdec7": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e76c04b6c4e4": {
+    "file": "apps/web/src/speech/useDictationShortcut.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e784bc3cc612": {
+    "file": "apps/server/src/observedImageSnapshot.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e7ff23ed7ad6": {
+    "file": "apps/mobile-nitro/src/features/workflows/WorkflowRunScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "e86ba8256023-2": {
+    "file": "apps/server/src/preview/ServerBrowser.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e8cdf069a483": {
+    "file": "apps/web/src/components/BranchToolbar.tsx",
+    "take": true
+  },
+  "e8ea61b3a2d1": {
+    "file": "apps/server/src/placement/LocalPlacement.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "e95aa4c72e15": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  },
+  "e9867a9a6d49": {
+    "file": "apps/mobile/src/features/pages/ThreadPagesSheet.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e9a05f590ce3": {
+    "file": "packages/client-runtime/src/state/commandOutbox.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "e9e865a85d47": {
+    "file": "apps/mobile/src/features/connection/EnvironmentModesSettings.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ea2cd3c59dc9": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ea86c1195dbb": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ea9c7c8c1a13": {
+    "file": "apps/server/src/persistence/Migrations/035_ProjectionThreadWorkspaces.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "eaa00046dbb4": {
+    "file": "apps/web/src/components/BranchToolbar.tsx",
+    "take": true,
+    "text": "@@ -766,6 +788,8 @@ export const BranchToolbar = memo(function BranchToolbar({\n   availableEnvironments,\n   onEnvironmentChange,\n   trailing,\n+  jjCwd = null,\n }: BranchToolbarProps) {\n   const m = useMessages();\n   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);"
+  },
+  "ead9fa9db771": {
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "eb311040b35f": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "eb45f1ef43fc": {
+    "file": "apps/server/src/git/GitWorkflowService.ts",
+    "take": true
+  },
+  "eb7bdd2cfc5a": {
+    "file": "apps/mobile/src/features/threads/HtmlRenderWebView.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "eb92ebc8ae90": {
+    "file": "apps/server/src/vcs/VcsDriver.ts",
+    "take": true
+  },
+  "ebfbbd74b153": {
+    "file": "native/agent-exec/agent_exec.py",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ec131acc9d70": {
+    "file": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+    "take": false
+  },
+  "ec447ce87b56": {
+    "file": "apps/server/src/usage/UsageLimitsRefresh.test.ts",
+    "take": false
+  },
+  "ecfdc8705e79": {
+    "file": "packages/contracts/src/git.ts",
+    "take": true,
+    "text": "@@ -223,6 +225,12 @@ const VcsStatusChangeRequest = Schema.Struct({\n \n const VcsStatusLocalShape = {\n   isRepo: Schema.Boolean,\n+  /** Optional for older servers, which only report Git. */\n+  kind: Schema.optional(VcsDriverKind),\n+  /** Present when the repository is a jj repository. */\n+  jj: Schema.optional(JjStatus),\n   sourceControlProvider: Schema.optional(SourceControlProviderInfo),\n   hasPrimaryRemote: Schema.Boolean,\n   isDefaultRef: Schema.Boolean,"
+  },
+  "edaebda18286": {
+    "file": "apps/web/src/speech/useTextFieldSpeech.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "edc135362471": {
+    "file": "scripts/fork-lockfile.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "edcd45d22b7b": {
+    "file": "oxlint-plugin-t3code/legacy-mock-soup-allowlist.json",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ede900547abb": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.test.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -359,11 +375,66 @@ function layerBackgroundPolicy(shouldRunScopeWork: (scope: BackgroundScope) => b\n       shouldRunScopeWork: (scope) => Effect.sync(() => shouldRunScopeWork(scope)),\n       shouldRunOpportunisticWork: Effect.succeed(true),\n       shouldRunHostWork: Effect.succeed(true),\n     }),\n   );\n }\n \n describe(\"VcsStatusBroadcaster\", () => {\n+  it.effect(\"reads a jj checkout without Git without asking Git for its branch\", () => {\n+    const gitOnly = Effect.die(\"a jj checkout without Git must not reach Git\");\n+    const jjLocal: VcsStatusLocalResult = { ...baseLocalStatus, refName: null };\n+    return Effect.gen(function* () {\n+      const broadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;\n+      const status = yield* broadcaster.getStatus({ cwd: \"/jj-repo\" });\n+      assert.isNull(status.refName);\n+      assert.isFalse(status.hasUpstream);\n+      yield* broadcaster.refreshBranchStatus({ cwd: \"/jj-repo\" });\n+    }).pipe(\n+      Effect.provide(\n+        VcsStatusBroadcaster.layer.pipe(\n+          Layer.provideMerge(\n+            Layer.merge(\n+              Layer.succeed(\n+                FileSystem.FileSystem,\n+                FileSystem.makeNoop({ realPath: (cwd) => Effect.succeed(cwd) }),\n+              ),\n+              Path.layer,\n+            ),\n+          ),\n+          Layer.provide(layerBackgroundPolicy(() => true)),\n+          Layer.provide(\n+            Layer.succeed(\n+              VcsAutomaticFetchInterval.VcsAutomaticFetchInterval,\n+              Effect.succeed(Duration.seconds(30)),\n+            ),\n+          ),\n+          Layer.provide(\n+            Layer.succeed(\n+              JjStatusReader.JjStatusReader,\n+              JjStatusReader.JjStatusReader.of({\n+                localStatus: () => Effect.succeed(jjLocal),\n+                isJjWithoutGit: () => Effect.succeed(true),\n+                read: () => Effect.succeed(null),\n+              }),\n+            ),\n+          ),\n+          Layer.provide(\n+            Layer.succeed(\n+              GitWorkflowService.GitWorkflowService,\n+              makeTestWorkflowService({\n+                localStatus: () => gitOnly,\n+                currentBranch: () => gitOnly,\n+                remoteStatus: () => gitOnly,\n+              }),\n+            ),\n+          ),\n+        ),\n+      ),\n+      Effect.scoped,\n+    );\n+  });\n+\n   it.effect(\"does not replay an older status over the initial snapshot while connecting\", () => {\n     const state: Parameters<typeof layerTestFor>[0] = {\n       currentLocalStatus: baseLocalStatus,"
+  },
+  "ee6bf466af67": {
+    "file": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+    "take": true
+  },
+  "eec9279465d8": {
+    "file": "apps/web/src/components/followUps/FollowUpProjectPicker.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "eed158eb7d80": {
+    "file": "apps/web/src/questionAttachments.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ef2486161f55": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -233,7 +232,8 @@ import {\n import * as IdAllocator from \"@t3tools/provider-core/server/IdAllocator\";\n import * as ProviderAdapter from \"@t3tools/provider-core/server/ProviderAdapter\";\n import { buildWorkspaceInstructions } from \"@t3tools/provider-core/server/runtimeInstructions\";\n \n+import { ProviderThreadEnvironment } from \"@t3tools/provider-core/server/threadEnvironment\";\n import {\n   CODEX_DRIVER_KIND,\n   CodexAppServerClientFactory,"
+  },
+  "ef943d928740": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f0ab2c14c8b7": {
+    "file": "apps/server/src/mcp/toolkits/pullRequests/handlers.ts",
+    "take": false
+  },
+  "f12bffc3c4d4": {
+    "file": "apps/web/src/speech/useTextFieldSpeech.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f1a993a601fb": {
+    "file": "apps/web/src/components/followUps/FollowUpsPage.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f23ea7438c39": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestInlineCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f2b89ac410a8": {
+    "file": "apps/web/src/components/pullRequest/PullRequestReviewAnnotation.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f2c373b64f10": {
+    "file": "apps/mobile-nitro/src/features/voice/VoiceLevelBars.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f3165d396d68": {
+    "file": "apps/server/src/keybindings.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f33db7bf5145": {
+    "file": "apps/mobile-nitro/src/features/thread/git/GitCommitScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f359ce1db481": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f3a7166d7c6f": {
+    "file": "docs/user/voice-input.md",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f3b651a1d8d6": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f42d034dedc2": {
+    "file": "packages/provider-acp/src/server/adapter.ts",
+    "take": true
+  },
+  "f489c177ff92": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -2775,21 +2929,16 @@ export default function ChatView(props: ChatViewProps) {\n       startFromOrigin,\n     );\n   });\n   // Only a new thread's draft holds a choice; anything else leaves it to the server's default.\n   const worktreeRepositories = resolveWorktreeRepositorySelection({\n     choices: worktreeRepositoryChoices.choices,\n     chosen: isLocalDraftThread\n       ? (draftThread?.worktreeRepositories ?? rememberedWorktreeRepositories)\n       : undefined,\n   }).strategyRepositories;\n-  const localCheckoutBranchMismatch = isServerThread\n-    ? resolveLocalCheckoutBranchMismatch({\n-        effectiveEnvMode: envMode,\n-        activeWorktreePath,\n-        activeThreadBranch,\n-        currentGitBranch: gitStatusQuery.data?.refName ?? null,\n-      })\n-    : null;\n+  // jj keeps Git's HEAD detached, so a missing branch there is normal.\n+  const localCheckoutBranchMismatch =\n+    isServerThread && vcsKind !== \"jj\"\n+      ? resolveLocalCheckoutBranchMismatch({\n+          effectiveEnvMode: envMode,\n+          activeWorktreePath,\n+          activeThreadBranch,\n+          currentGitBranch: gitStatusQuery.data?.refName ?? null,\n+        })\n+      : null;\n   const publishComposerOverlayHeight = (height: number) => {\n     const nextHeight = Math.ceil(height);\n     if (nextHeight <= 0) return;"
+  },
+  "f49b3bf714ce": {
+    "file": "apps/web/src/components/chat/inlineReplies.test.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f49f1e2ab1a4": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.ts",
+    "take": true
+  },
+  "f51773de2d04": {
+    "file": "apps/mobile-nitro/src/features/settings/ScheduledTasksScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f54dde6f6cf6": {
+    "file": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f6a32d504aac": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f6a32d504aac-2": {
+    "file": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f6eebcf66acb": {
+    "file": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f6f2b776808b": {
+    "file": "packages/client-runtime/src/state/threadInbox.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "f76f7f2f3e65": {
+    "file": "apps/mobile-nitro/src/features/review/ReviewCommentScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f7b7638672a6": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -2705,13 +2753,45 @@ export const makeCodexAdapter = Effect.fn(\"makeCodexAdapter\")(function* (\n                     }),\n                 ),\n               );\n+        const resolveThreadRuntimeParams = Effect.fn(\"CodexAdapter.resolveThreadRuntimeParams\")(\n+          function* (\n+            params: Omit<\n+              Parameters<typeof codexThreadRuntimeParams>[0],\n+              \"threadEnvironment\"\n+            >,\n+          ) {\n+            return codexThreadRuntimeParams({\n+              ...params,\n+              threadEnvironment:\n+                params.threadId === null\n+                  ? {}\n+                  : yield* (yield* ProviderThreadEnvironment).forThread(params.threadId),\n+            });\n+          },\n+        );\n         const client = yield* clientFactory.open({\n           instanceId: adapterOptions.instanceId,\n           threadId: input.threadId,\n           providerSessionId: input.providerSessionId,\n           runtimePolicy: input.runtimePolicy,\n           settings: resolvedRuntime?.config ?? adapterOptions.settings,\n           environment: resolvedRuntime?.environment ?? adapterOptions.environment,\n         });\n         const pluginSkillsReady = yield* makeCodexPluginSkillsReady(client);\n         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);"
+  },
+  "f7c1f5cf8b9f": {
+    "file": "apps/web/src/i18n/translations/es.json",
+    "take": false,
+    "note": "generated translation catalog"
+  },
+  "f8256593ba2a": {
+    "file": "patches/voice-in-prose-fields.md",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f82bf7278948": {
+    "file": "apps/web/src/questionAttachments.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f86fd6ad4073": {
+    "file": "apps/server/src/orchestration-v2/CheckpointRollbackService.ts",
+    "take": true
+  },
+  "f8af0757dfaa": {
+    "file": "apps/server/src/vcs/VcsStatusBroadcaster.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -35,13 +34,16 @@ import { mergeGitStatusParts } from \"@t3tools/shared/git\";\n import * as KeyedLock from \"@t3tools/shared/KeyedLock\";\n import { routineSpan, withoutRoutineSpans } from \"@t3tools/shared/observability\";\n import { resolveProjectSettings } from \"@t3tools/shared/projectSettings\";\n \n import * as BackgroundPolicy from \"../background/BackgroundPolicy.ts\";\n import * as GitWorkflowService from \"../git/GitWorkflowService.ts\";\n import * as ProjectStore from \"../orchestration-v2/ProjectStore.ts\";\n import * as ServerSettings from \"../serverSettings.ts\";\n import type * as GitVcsDriver from \"./GitVcsDriver.ts\";\n import { VcsAutomaticFetchInterval } from \"./VcsAutomaticFetchInterval.ts\";\n+import * as JjStatusReader from \"../jj/JjStatusReader.ts\";\n \n const VCS_STATUS_REFRESH_FAILURE_BASE_DELAY = Duration.seconds(30);\n const VCS_STATUS_REFRESH_FAILURE_MAX_DELAY = Duration.minutes(15);"
+  },
+  "f8dbffb78514": {
+    "file": "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "f9779c8986ea": {
+    "file": "apps/server/src/orchestration-v2/CheckpointService.test.ts",
+    "take": true
+  },
+  "f9dba896c576": {
+    "file": "apps/server/src/world/WorldThreadHooks.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "f9e1a60eaea3": {
+    "file": "apps/web/src/components/chat/TrainNetworkStatus.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fa0318af66ba": {
+    "file": "apps/server/src/vcs/RepositoryMarker.test.ts",
+    "take": true
+  },
+  "fa56445ae6a8": {
+    "file": "apps/server/src/world/threadWorldPaths.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "fa7d920662f6": {
+    "file": "apps/server/scripts/desktop-launch-fixture.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "faa44e4dfacb": {
+    "file": "apps/mobile/src/features/pull-requests/PullRequestDiscussionScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "fac11e2a2ccb": {
+    "file": "apps/web/src/components/pullRequest/PullRequestMarkdownEditor.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "faf84925da36": {
+    "file": "apps/web/src/questionAttachments.ts",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "fb6360e2b926": {
+    "file": "apps/server/src/cli/settings.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fb94d8a81814": {
+    "file": "apps/web/src/editorPreferences.ts",
+    "take": false
+  },
+  "fba00cd9703a": {
+    "file": "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fc3478407bfa": {
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fc70469bb69c": {
+    "file": "apps/server/src/ws.ts",
+    "take": true,
+    "note": "trimmed to the jj lines",
+    "text": "@@ -380,10 +384,29 @@ import {\n   sameUsageLimitCommandCoverage,\n   withUsageLimitsCommands,\n } from \"@t3tools/shared/usageLimits\";\n import * as AgentSessionScanner from \"./project/AgentSessionScanner.ts\";\n import * as AgentSessionImporter from \"./project/AgentSessionImporter.ts\";\n import * as UsageLimitSources from \"./usage/UsageLimitSources.ts\";\n import { requestUrl } from \"./requestUrl.ts\";\n+import * as JjThreadWork from \"./jj/JjThreadWork.ts\";\n+import * as JjTurnService from \"./jj/JjTurnService.ts\";\n+import * as JjWorkflow from \"./jj/JjWorkflow.ts\";\n \n const CONFIG_DISCOVERY_TIMEOUT = Duration.seconds(5);\n const isProviderUploadFeedbackError = Schema.is(ProviderUploadFeedbackError);"
+  },
+  "fca42b8ba693": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fd100d08d7e0": {
+    "file": "apps/desktop/src/dictation/MacDictationTarget.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fd44005080a1": {
+    "file": "nix/pnpm.nix",
+    "take": false
+  },
+  "fd5289b924d8": {
+    "file": "apps/web/src/speech/useDictationShortcut.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fd7fca673ebd": {
+    "file": "apps/server/src/usage/UsageLimitsRefresh.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fd884d80676f": {
+    "file": "apps/mobile-nitro/src/features/forge/ForgeUI.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "fdafcce1c20e": {
+    "file": "apps/server/src/server.ts",
+    "take": true,
+    "text": "@@ -873,7 +983,32 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(\n     }),\n   ),\n ).pipe(\n   Layer.provideMerge(layerOrchestrationApplication),\n+  // References read by request fibers too (revert admission, session opens),\n+  // so they join the runtime context rather than one layer's construction.\n+  Layer.provideMerge(Layer.merge(JjTurnHooks.layer, ProviderThreadEnvironment.layer)),\n+  Layer.provideMerge(layerJj),\n   // One hub, which the feeders above and the workflow store inside the runtime publish to.\n   Layer.provideMerge(MilestoneHub.layer),\n   Layer.provideMerge(Layer.merge(layerTaskFolders, LayoutCommandApprovalWrites.layer)),"
+  },
+  "fdf43716fa7a": {
+    "file": "packages/provider-core/src/server/orchestrationInstructions.ts",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "fdfffa88870c": {
+    "file": "apps/server/src/sourceControl/SourceControlDiscovery.ts",
+    "take": true
+  },
+  "fe09b46bd56e": {
+    "file": "packages/contracts/src/rpc.ts",
+    "take": true
+  },
+  "fe91ad631c2c": {
+    "file": "apps/server/src/world/WorldHomeFiles.ts",
+    "take": false,
+    "note": "Hauke's worlds, placement and capsules patches"
+  },
+  "fea054d5c825": {
+    "file": "apps/web/src/components/ChatView.tsx",
+    "take": true,
+    "text": "@@ -4872,19 +5102,13 @@ export default function ChatView(props: ChatViewProps) {\n                   gitCwd={gitCwd}\n                   workspace={threadWorkspace}\n                   isGitRepo={isGitRepo}\n+                  vcsKind={vcsKind}\n                   offersWorkspaceModes={workspaceModesOffered}\n                   envLocked={workspaceLocked}\n                   machineLocked={machineLocked}\n                   availableEnvironments={logicalProjectEnvironments}\n                   autoEnvironmentLabel={autoEnvironmentLabel}\n                   onAutoEnvironment={\n                     draftId &&\n                     !machineLocked &&\n                     canAutoBalanceEnvironments &&\n                     loadBalancingSettings.loadBalancingEnabled\n                       ? onAutoEnvironmentStable\n                       : undefined\n                   }\n                   {...(canChangeEnvironment\n                     ? { onEnvironmentChange: onEnvironmentChangeStable }\n                     : {})}"
+  },
+  "feb4b0ea0e4a": {
+    "file": "apps/mobile/src/features/threads/NewTaskDraftScreen.tsx",
+    "take": false,
+    "note": "part of Hauke's other patches"
+  },
+  "ff368e833b9a": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ffc84449833c": {
+    "file": "apps/mobile-nitro/src/features/pull-requests/PullRequestReviewScreen.tsx",
+    "take": false,
+    "note": "Hauke's voice input patch (patches/voice-in-prose-fields.md)"
+  },
+  "ffdbe2d59413": {
+    "file": "apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts",
+    "take": true
+  }
+}
