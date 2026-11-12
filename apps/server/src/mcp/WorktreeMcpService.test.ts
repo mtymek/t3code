@@ -47,7 +47,9 @@ import * as PeerMcpClient from "../peer/PeerMcpClient.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as JjCli from "../vcs/JjCli.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
+import * as JjStatusReader from "../jj/JjStatusReader.ts";
 import type * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as WorktreeMcpService from "./WorktreeMcpService.ts";
 
@@ -343,6 +345,7 @@ const makeHarness = (options: HarnessOptions = {}) => {
     Layer.provide(
       VcsStatusBroadcaster.layer.pipe(
         Layer.provide(VcsStatusBroadcaster.layerAutoPullPolicy),
+        Layer.provide(JjStatusReader.layer.pipe(Layer.provide(JjCli.layer))),
         Layer.provide(
           BackgroundPolicy.layer.pipe(
             Layer.provide(Layer.effect(HostPowerMonitor.HostPowerMonitor, HostPowerMonitor.make())),

@@ -136,6 +136,7 @@ const layerStubVcsDriverRegistry = Layer.effect(
         },
       },
       driver,
+      gitCompatible: true,
     });
     return VcsDriverRegistry.VcsDriverRegistry.of({
       get: () => Effect.succeed(driver),

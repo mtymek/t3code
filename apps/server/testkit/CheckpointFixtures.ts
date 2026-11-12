@@ -149,8 +149,10 @@ const unused = (name: string) => () => Effect.die(new Error(`Unexpected call to 
 export function checkpointStoreTestLayer(
   overrides: Partial<CheckpointStore.CheckpointStore["Service"]> = {},
 ): Layer.Layer<CheckpointStore.CheckpointStore> {
+  const isGitRepository = overrides.isGitRepository ?? (() => Effect.succeed(false));
   return Layer.succeed(CheckpointStore.CheckpointStore, {
-    isGitRepository: () => Effect.succeed(false),
+    isGitRepository,
+    isCheckpointable: isGitRepository,
     prepareProjectCheckpoint: unused("CheckpointStore.prepareProjectCheckpoint"),
     captureCheckpoint: unused("CheckpointStore.captureCheckpoint"),
     resolveCleanHead: () => Effect.succeed(null),
