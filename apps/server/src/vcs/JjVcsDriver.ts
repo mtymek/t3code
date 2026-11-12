@@ -316,6 +316,9 @@ export const makeVcsDriverShape = Effect.fn("makeJjVcsDriverShape")(function* ()
       return true;
     }),
 
+    // Telling whether a jj working copy is unchanged takes a snapshot, which is the capture itself.
+    copyCheckpointRefIfUnchanged: () => Effect.succeed(false),
+
     restoreCheckpoint: Effect.fn("JjVcsDriver.checkpoints.restoreCheckpoint")(function* (input) {
       const marker = yield* requireRoot("JjVcsDriver.checkpoints.restoreCheckpoint", input.cwd);
       let commit = yield* resolveCheckpoint(marker.root, input.checkpointRef);
