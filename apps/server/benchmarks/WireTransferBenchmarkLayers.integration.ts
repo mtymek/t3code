@@ -664,7 +664,7 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
           ),
         }),
       ),
-    ).pipe(Layer.provide(ReviewService.layer)),
+    ).pipe(Layer.provide(ReviewService.layer), Layer.provide(JjCli.layer)),
     Layer.effect(
       ThreadManagementService.ThreadManagementService,
       Effect.gen(function* () {
