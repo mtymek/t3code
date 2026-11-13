@@ -23530,5 +23530,6 @@
   "4dfea773d58f15a8": ["Entrée : ", ["tokens"]],
   "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
   "428c24013e6a7d43": "Palette du terminal",
-  "44469b5a0646e14b": ["ANSI du terminal : ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI du terminal : ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree Git"
 }

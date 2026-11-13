@@ -42,14 +42,18 @@ import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject, useThreadShellsForProjectRefs } from "../state/entities";
 import {
   ADD_TO_MACHINE_LABEL_CLASS,
+  type CheckoutOption,
   type EnvMode,
   type EnvironmentOption,
+  findCheckoutOption,
+  resolveCheckoutOptions,
   resolveContextStripLabelsCompact,
   resolveCurrentWorkspaceLabel,
   resolveEnvModeLabel,
   resolveLockedWorkspaceLabel,
   resolvePreviousWorktreeLabel,
   resolvePreviousWorktreeSeed,
+  resolveSelectedCheckout,
   shouldShowEnvironmentIndicator,
 } from "./BranchToolbar.logic";
 import {
@@ -64,6 +68,9 @@ import { JjStackControl } from "./JjStackControl";
 import { PreviousWorktreeItemContent } from "./PreviousWorktreeItemContent";
 import { WorktreeRepositoriesControl } from "./WorktreeRepositoriesControl";
 import { useWorktreeBaseBranch } from "../worktreeRepositoryChoiceStore";
+import { CheckoutItemContent } from "./CheckoutItemContent";
+import { useEnvironmentQuery } from "~/state/query";
+import { vcsEnvironment } from "~/state/vcs";
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
@@ -191,6 +198,8 @@ interface RunContextSelectorProps {
   previousWorktreeLabel: string | null;
   previousWorktreeBranch: string | null;
   onUsePreviousWorktree: () => void;
+  checkoutOptions: ReadonlyArray<CheckoutOption> | null;
+  onSelectCheckout: (option: CheckoutOption) => void;
   addTargets: readonly AddProjectTarget[];
   onAddToMachine: (environmentId: EnvironmentId) => void;
 }
@@ -215,6 +224,8 @@ const RunContextSelector = memo(function RunContextSelector({
   previousWorktreeLabel,
   previousWorktreeBranch,
   onUsePreviousWorktree,
+  checkoutOptions,
+  onSelectCheckout,
   addTargets,
   onAddToMachine,
 }: RunContextSelectorProps) {
@@ -235,6 +246,10 @@ const RunContextSelector = memo(function RunContextSelector({
   // A folder no worktree can come from runs threads in place, whatever mode was requested.
   const forceNewWorktree = offersWorkspaceModes && requestedForceNewWorktree;
   const effectiveEnvMode = offersWorkspaceModes ? requestedEnvMode : "local";
+  const selectedCheckout =
+    checkoutOptions === null
+      ? undefined
+      : resolveSelectedCheckout({ options: checkoutOptions, effectiveEnvMode, activeWorktreePath });
   const WorkspaceIcon =
     effectiveEnvMode === "worktree"
       ? FolderGit2Icon
@@ -245,9 +260,10 @@ const RunContextSelector = memo(function RunContextSelector({
     ? resolveEnvModeLabel("worktree", m)
     : envModeLocked
       ? resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m)
-      : effectiveEnvMode === "worktree"
-        ? resolveEnvModeLabel("worktree", m)
-        : resolveCurrentWorkspaceLabel(activeWorktreePath, m);
+      : (selectedCheckout?.label ??
+        (effectiveEnvMode === "worktree"
+          ? resolveEnvModeLabel("worktree", m)
+          : resolveCurrentWorkspaceLabel(activeWorktreePath, m)));
   const isPanel = displayMode === "panel";
   const workspaceModesLocked = envModeLocked || !offersWorkspaceModes;
   const isLocked = envLocked || (workspaceModesLocked && (!isPanel || !showEnvironmentPicker));
@@ -369,7 +385,7 @@ const RunContextSelector = memo(function RunContextSelector({
         className={
           isPanel
             ? "w-(--anchor-width)"
-            : previousWorktreeLabel
+            : previousWorktreeLabel || checkoutOptions
               ? "w-[min(21rem,calc(100vw-2rem))]"
               : undefined
         }
@@ -483,8 +499,13 @@ const RunContextSelector = memo(function RunContextSelector({
               <T>Workspace</T>
             </MenuGroupLabel>
             <MenuRadioGroup
-              value={effectiveEnvMode}
+              value={selectedCheckout?.value ?? effectiveEnvMode}
               onValueChange={(value) => {
+                const checkout = findCheckoutOption(checkoutOptions ?? [], value);
+                if (checkout) {
+                  onSelectCheckout(checkout);
+                  return;
+                }
                 if (value === "previous-worktree") {
                   onUsePreviousWorktree();
                   return;
@@ -492,27 +513,39 @@ const RunContextSelector = memo(function RunContextSelector({
                 onEnvModeChange(value as EnvMode);
               }}
             >
-              <MenuRadioItem
-                disabled={envModeLocked || forceNewWorktree}
-                value="local"
-                closeOnClick
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  {activeWorktreePath ? (
-                    <FolderGitIcon className="size-3" />
-                  ) : (
-                    <FolderIcon className="size-3" />
-                  )}
-                  <MiddleTruncate value={resolveCurrentWorkspaceLabel(activeWorktreePath, m)} />
-                </span>
-              </MenuRadioItem>
+              {checkoutOptions ? null : (
+                <MenuRadioItem
+                  disabled={envModeLocked || forceNewWorktree}
+                  value="local"
+                  closeOnClick
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {activeWorktreePath ? (
+                      <FolderGitIcon className="size-3" />
+                    ) : (
+                      <FolderIcon className="size-3" />
+                    )}
+                    <MiddleTruncate value={resolveCurrentWorkspaceLabel(activeWorktreePath, m)} />
+                  </span>
+                </MenuRadioItem>
+              )}
               <MenuRadioItem disabled={envModeLocked} value="worktree" closeOnClick>
                 <span className="flex min-w-0 items-center gap-1.5">
                   <FolderGit2Icon className="size-3" />
                   <span className="min-w-0 truncate">{resolveEnvModeLabel("worktree", m)}</span>
                 </span>
               </MenuRadioItem>
-              {previousWorktreeLabel ? (
+              {checkoutOptions?.map((option) => (
+                <MenuRadioItem
+                  key={option.value}
+                  disabled={envModeLocked}
+                  value={option.value}
+                  closeOnClick
+                >
+                  <CheckoutItemContent option={option} />
+                </MenuRadioItem>
+              ))}
+              {previousWorktreeLabel && !checkoutOptions ? (
                 <MenuRadioItem disabled={envModeLocked} value="previous-worktree" closeOnClick>
                   <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
                 </MenuRadioItem>
@@ -738,6 +771,25 @@ export const BranchToolbar = memo(function BranchToolbar({
   const previousWorktreeLabel = previousWorktreeSeed
     ? resolvePreviousWorktreeLabel(previousWorktreeSeed, m)
     : null;
+  // A jj project lists every checkout of its repository; read at the project root so the list
+  // stays when a plain Git worktree, which has no jj status, is selected.
+  const projectStatus = useEnvironmentQuery(
+    canUsePreviousWorktree && activeProject
+      ? vcsEnvironment.status({ environmentId, input: { cwd: activeProject.workspaceRoot } })
+      : null,
+  );
+  const checkoutOptions = canUsePreviousWorktree
+    ? resolveCheckoutOptions(projectStatus.data?.jj?.checkouts)
+    : null;
+  const onSelectCheckout = (option: CheckoutOption) => {
+    setDraftThreadContext(draftId ?? threadRef, {
+      branch: null,
+      worktreePath: option.isProjectCheckout ? null : option.cwd,
+      envMode: option.isProjectCheckout ? "local" : "worktree",
+      projectRef: activeProjectRef,
+    });
+    onComposerFocusRequest?.();
+  };
   const onUsePreviousWorktree = () => {
     if (!previousWorktreeSeed) return;
     setDraftThreadContext(draftId ?? threadRef, {
@@ -818,6 +870,8 @@ export const BranchToolbar = memo(function BranchToolbar({
             previousWorktreeLabel={previousWorktreeLabel}
             previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
             onUsePreviousWorktree={onUsePreviousWorktree}
+            checkoutOptions={checkoutOptions}
+            onSelectCheckout={onSelectCheckout}
             addTargets={addTargets}
             onAddToMachine={onAddToMachine}
           />
@@ -870,6 +924,8 @@ export const BranchToolbar = memo(function BranchToolbar({
             previousWorktreeLabel={previousWorktreeLabel}
             previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
             onUsePreviousWorktree={onUsePreviousWorktree}
+            checkoutOptions={checkoutOptions}
+            onSelectCheckout={onSelectCheckout}
             addTargets={addTargets}
             onAddToMachine={onAddToMachine}
           />
@@ -913,6 +969,8 @@ export const BranchToolbar = memo(function BranchToolbar({
               previousWorktreeLabel={previousWorktreeLabel}
               previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
               onUsePreviousWorktree={onUsePreviousWorktree}
+              checkoutOptions={checkoutOptions}
+              onSelectCheckout={onSelectCheckout}
             />
           ) : null}
         </div>
