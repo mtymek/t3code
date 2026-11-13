@@ -13101,5 +13101,6 @@
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
   "428c24013e6a7d43": "Paleta do terminal",
-  "44469b5a0646e14b": ["ANSI do terminal: ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI do terminal: ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree do Git"
 }

@@ -13141,5 +13141,6 @@
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
   "428c24013e6a7d43": "Paleta del terminal",
-  "44469b5a0646e14b": ["ANSI del terminal: ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI del terminal: ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree de Git"
 }

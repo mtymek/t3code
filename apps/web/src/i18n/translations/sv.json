@@ -12881,5 +12881,6 @@
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
   "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
   "428c24013e6a7d43": "Terminalpalett",
-  "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]]
+  "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]],
+  "3fd6b09d3530da8c": "Git-worktree"
 }
