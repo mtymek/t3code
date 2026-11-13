@@ -3145,6 +3145,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThread,
     activeThreadKey,
     activeThreadBranch,
+    vcsKind,
     activeProject,
     activeProjectIsScratch,
     activeProjectDefaultModelSelection,
