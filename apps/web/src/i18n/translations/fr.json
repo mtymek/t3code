@@ -23881,5 +23881,6 @@
   "1c62629150f90c20": "Tous les dépôts de ce propriétaire",
   "d474542c17ada902": "Ajouter un remplacement",
   "428c24013e6a7d43": "Palette du terminal",
-  "44469b5a0646e14b": ["ANSI du terminal : ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI du terminal : ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree Git"
 }

@@ -23782,5 +23782,6 @@
   "1c62629150f90c20": "Todos os repositórios deste proprietário",
   "d474542c17ada902": "Adicionar substituição",
   "428c24013e6a7d43": "Paleta do terminal",
-  "44469b5a0646e14b": ["ANSI do terminal: ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI do terminal: ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree do Git"
 }

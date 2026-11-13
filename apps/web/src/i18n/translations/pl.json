@@ -25476,5 +25476,6 @@
   "1c62629150f90c20": "Wszystkie repozytoria tego właściciela",
   "d474542c17ada902": "Dodaj nadpisanie",
   "428c24013e6a7d43": "Paleta terminala",
-  "44469b5a0646e14b": ["ANSI terminala: ", ["slot"]]
+  "44469b5a0646e14b": ["ANSI terminala: ", ["slot"]],
+  "3fd6b09d3530da8c": "Worktree Git"
 }

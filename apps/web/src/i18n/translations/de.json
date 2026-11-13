@@ -23844,5 +23844,6 @@
   "1c62629150f90c20": "Alle Repositorys dieses Besitzers",
   "d474542c17ada902": "Überschreibung hinzufügen",
   "428c24013e6a7d43": "Terminalpalette",
-  "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]]
+  "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]],
+  "3fd6b09d3530da8c": "Git-Worktree"
 }
