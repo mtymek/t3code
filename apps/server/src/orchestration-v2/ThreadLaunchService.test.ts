@@ -40,6 +40,7 @@ import * as EffectOutbox from "./EffectOutbox.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ThreadLaunch from "./ThreadLaunchService.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
+import { VcsTurnHooks } from "./VcsTurnHooks.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 
@@ -867,4 +868,45 @@ it.live(
         }).pipe(Effect.provide(layerTaskFolders));
       }),
     ),
+);
+
+it.live("prepares a jj project's new worktree as a jj workspace without a Git base check", () =>
+  withGitRepo("launch-jj-workspace-", ({ repo }) => {
+    const fixture = makeLaunchFixture({ workspaceRoot: repo });
+    const created: Array<unknown> = [];
+    const hooks = {
+      ...VcsTurnHooks.defaultValue(),
+      ownsLaunchWorkspace: () => Effect.succeed(true),
+      createLaunchWorkspace: (input: unknown) =>
+        Effect.sync(() => {
+          created.push(input);
+          return "/workspaces/repo/new-thread";
+        }),
+    };
+    return Effect.gen(function* () {
+      const launches = yield* ThreadLaunch.ThreadLaunchService;
+      // Git cannot resolve `@-`, so a Git base check would refuse this launch.
+      const input = launchInput({
+        command: "command:launch:jj-workspace",
+        thread: "thread:launch:jj-workspace",
+        message: "Work in jj",
+        workspace: { type: "worktree", baseRef: "@-" },
+      });
+      yield* launches.checkWorktreeBase(input);
+      const launched = yield* launches.launch(input);
+      const projection = yield* preparationSettled(launched.threadId);
+      assert.equal(projection.thread.worktreePath, "/workspaces/repo/new-thread");
+      assert.equal(projection.thread.branch, null);
+      assert.deepEqual(created, [
+        {
+          projectId,
+          projectRoot: repo,
+          threadId: launched.threadId,
+          title: "New thread",
+          baseRef: "@-",
+          startFromOrigin: false,
+        },
+      ]);
+    }).pipe(Effect.provide(fixture.layer), Effect.provideService(VcsTurnHooks, hooks));
+  }),
 );

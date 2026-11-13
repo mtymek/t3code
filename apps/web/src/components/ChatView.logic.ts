@@ -7,6 +7,7 @@ import {
   findProviderHandoffAtRewindBoundary,
   type OrchestrationV2ProviderTurn,
   type RunAttemptId,
+  type VcsDriverKind,
 } from "@t3tools/contracts";
 import {
   deriveLatestThreadRun,
@@ -1531,6 +1532,7 @@ export function planComposerTurn(input: {
   readonly plainProjectBaseBranch?: string | undefined;
   /** The server launches a No project worktree request at its root, so it needs no base. */
   readonly isScratchProject: boolean;
+  readonly vcsKind?: VcsDriverKind | undefined;
   readonly resumeCompactionTokens: number | null;
   readonly keepFullHistory: boolean;
   readonly phase: SessionPhase;
@@ -1542,6 +1544,8 @@ export function planComposerTurn(input: {
     !input.sendQueuesBehindSetup && (!input.isServerThread || input.activeMessageCount === 0);
   const shouldCreateWorktree =
     isFirstMessage && input.sendEnvMode === "worktree" && !input.worktreePath;
+  // jj keeps Git's HEAD detached, so a new jj workspace starts from the checkout's `@-`.
+  const worktreeBase = input.activeThreadBranch ?? (input.vcsKind === "jj" ? "@-" : null);
   // A stale Claude session compacts before this message so the turn does not re-read the
   // old history. The message queues behind the /compact run, since steering into it is
   // rejected.
@@ -1560,14 +1564,14 @@ export function planComposerTurn(input: {
     missingWorktreeBaseBranch:
       shouldCreateWorktree &&
       input.projectIsGitRepo === true &&
-      !input.activeThreadBranch &&
+      !worktreeBase &&
       !input.isScratchProject,
     // Omit the base while repository detection is pending. `HEAD` uses each repository’s default branch.
     baseBranchForWorktree: !shouldCreateWorktree
       ? null
       : input.projectIsGitRepo === false
         ? input.plainProjectBaseBranch || "HEAD"
-        : (input.activeThreadBranch ??
+        : (worktreeBase ??
           (input.projectIsGitRepo === undefined && !input.isScratchProject ? undefined : null)),
     compactBeforeSend,
     turnDispatchMode:
