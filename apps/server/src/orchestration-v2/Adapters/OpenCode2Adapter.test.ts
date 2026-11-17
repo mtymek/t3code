@@ -70,7 +70,10 @@ const bigPickle: ModelSelection = { instanceId, model: "opencode/big-pickle" };
 const defaultModel = { id: "big-pickle", providerID: "opencode", variant: "default" };
 const testLayer = AdapterHarness.testLayer();
 
-const policy = (runtimeMode: "full-access" | "approval-required" = "full-access", cwd = WORK) => ({
+const policy = (
+  runtimeMode: "full-access" | "approval-required" | "auto" = "full-access",
+  cwd = WORK,
+) => ({
   runtimeMode,
   interactionMode: "default" as const,
   cwd,
@@ -175,6 +178,20 @@ const agentList = {
     },
   ],
 };
+const agentsWith = (configured: ReadonlyArray<ReturnType<typeof rule>>) => ({
+  ...agentList,
+  data: agentList.data.map((agent) => ({
+    ...agent,
+    permissions: [rule("*", "*", "allow"), ...configured, ...buildPaths],
+  })),
+});
+const autoRulesWith = (configured: ReadonlyArray<ReturnType<typeof rule>>) => [
+  ...supervisedRules.slice(0, 3),
+  ...configured,
+  ...buildPaths,
+  ...buildPaths,
+  ...mcpRules,
+];
 const userMsg = (id: string, text: string, created = 1) => ({
   id,
   time: { created },
@@ -755,6 +772,29 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         })).terminal.status,
         "completed",
       );
+    }),
+  );
+
+  it.effect.each([
+    {
+      name: "applies the agent's configured rules after the asks",
+      configured: [rule("shell", "*", "allow"), rule("shell", "git push *", "ask")],
+    },
+    { name: "keeps asking when the agent has only a catch-all rule", configured: [] },
+  ])("$name in Auto", ({ configured }) =>
+    Effect.gen(function* () {
+      const autoRules = autoRulesWith(configured);
+      const harness = yield* openHarness([
+        ...opening,
+        ...req("agent.list", "<any>", agentsWith(configured)),
+        ...reqData(
+          "session.create",
+          { location: { directory: WORK }, permissions: autoRules },
+          sessionInfo({ permissions: autoRules }),
+        ),
+      ]);
+      const thread = yield* harness.ensureThread({ runtimePolicy: policy("auto") });
+      assert.equal(thread.currentProviderThread().nativeThreadRef?.nativeId, SESSION);
     }),
   );
 
