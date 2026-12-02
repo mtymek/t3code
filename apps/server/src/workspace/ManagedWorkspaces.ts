@@ -14,6 +14,7 @@ import * as Layer from "effect/Layer";
 
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
+import * as JjCli from "../vcs/JjCli.ts";
 import { findRepositoryMarker } from "../vcs/RepositoryMarker.ts";
 import { createJjWorkspace, deleteJjWorkspace, listJjWorkspaces } from "./JjWorkspaces.ts";
 import { ManagedWorkspaceError } from "./WorkspaceCommand.ts";
@@ -69,6 +70,7 @@ const isInside = (path: string, root: string) => {
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const context = yield* Effect.context<ProcessRunner.ProcessRunner>();
+  const jj = yield* JjCli.JjCli;
   const workspacesRoot = NodePath.join(config.baseDir, "workspaces");
 
   const backendFor: ManagedWorkspaces["Service"]["backendFor"] = (projectRoot) =>
@@ -83,6 +85,24 @@ const make = Effect.gen(function* () {
           detail: "Only jj repositories get workspaces in this fork.",
         });
       }
+      // A workspace that rewrites this checkout's parent leaves it stale, and `jj workspace add`
+      // then refuses to run. JjCli updates a stale checkout and keeps its unsnapshotted edits.
+      yield* jj
+        .run({
+          operation: "ManagedWorkspaces.snapshot",
+          root: marker.root,
+          args: ["util", "snapshot"],
+        })
+        .pipe(
+          Effect.mapError(
+            (cause) =>
+              new ManagedWorkspaceError({
+                operation: "ManagedWorkspaces.create",
+                detail: cause.message,
+                cause,
+              }),
+          ),
+        );
       const parent = NodePath.join(workspacesRoot, slug(NodePath.basename(input.projectRoot)));
       const taken = new Set((yield* listJjWorkspaces(marker.root)).map((entry) => entry.name));
       const seed = slug(input.title);
@@ -137,4 +157,6 @@ const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(ManagedWorkspaces, make).pipe(Layer.provide(ProcessRunner.layer));
+export const layer = Layer.effect(ManagedWorkspaces, make).pipe(
+  Layer.provide([ProcessRunner.layer, JjCli.layer]),
+);
