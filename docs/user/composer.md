@@ -99,7 +99,7 @@ Enable **Settings → Labs → Suggest next prompt** (web and desktop) to show a
 On web and desktop, select **Edit from here** under a sent message to rewind the conversation to before that message and return it to the composer:
 
 - **Revert and keep changes**: Rewinds the conversation only.
-- **Revert files too**: Restores workspace files to the checkpoint before that message (including your own edits). Only available for worktree threads when no other thread or active session shares that directory.
+- **Revert files too**: Restores workspace files to the checkpoint before that message (including your own edits). In Git projects this is only available for worktree threads when no other thread or active session shares that directory. In jj repositories it removes only that thread's changes, so it works in a shared checkout too; see [Jujutsu (jj)](source-control.md#jujutsu-jj). Folders without Git have nothing to restore.
 
 Rewinding removes later messages from the active thread and provider history (requires provider rewind support), but cannot undo external actions or separate provider memory.
 

@@ -414,7 +414,7 @@ export const layer: Layer.Layer<
       function* (input: CheckpointStore.CaptureCheckpointInput, baseline = false) {
         const capture = checkpointStore.captureCheckpoint(input);
         const bounded: Effect.Effect<
-          CheckpointStore.CheckpointRange | null,
+          CheckpointStore.CheckpointRange | null | undefined,
           CheckpointStoreError | Cause.TimeoutError
         > = baseline ? capture.pipe(Effect.timeout(BASELINE_CAPTURE_BUDGET)) : capture;
         return yield* bounded.pipe(
@@ -442,7 +442,7 @@ export const layer: Layer.Layer<
 
     // A failed probe is an operational error, not proof that the workspace has no repository.
     const probeRepository = (scope: OrchestrationV2CheckpointScope) =>
-      checkpointStore.isGitRepository(scope.cwd).pipe(
+      checkpointStore.isCheckpointable(scope.cwd).pipe(
         Effect.map((isRepository) =>
           isRepository ? ("repository" as const) : ("missing" as const),
         ),
@@ -482,7 +482,7 @@ export const layer: Layer.Layer<
       withWorkspaceLock(
         input.scope.cwd,
         Effect.gen(function* () {
-          if (!(yield* checkpointStore.isGitRepository(input.scope.cwd))) {
+          if (!(yield* checkpointStore.isCheckpointable(input.scope.cwd))) {
             return;
           }
 
@@ -678,7 +678,7 @@ export const layer: Layer.Layer<
           // `range` is undefined when the capture did not read the previous checkpoint itself.
           type Captured = {
             readonly status: "ready" | "missing" | "error";
-            readonly range?: CheckpointStore.CheckpointRange | null;
+            readonly range?: CheckpointStore.CheckpointRange | null | undefined;
           };
           const snapshot: Effect.Effect<Captured, CheckpointStoreError | Cause.TimeoutError> =
             input.cleanHead === undefined
