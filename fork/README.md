@@ -53,6 +53,7 @@ How the jj patch is selected and refreshed is in [hauke-jj/README.md](hauke-jj/R
   - In Auto, `sessionRules` in `packages/provider-opencode/src/server/v2/adapter.ts` appends the agent's action-specific rules (from `opencode.json` `permission`) after T3's `shell`/`edit`/`external_directory` asks. Catch-all `*` rules are skipped, so Auto without a config still asks like Supervised.
   - Upstream tracks this as [#11458](https://github.com/pingdotgg/t3code/issues/11458); [#30438](https://github.com/pingdotgg/t3code/pull/30438) is a fuller fix that also keeps native denies in Full access. Drop this commit if upstream merges either.
   - Likely conflicts: `sessionRules` and `pathsFor`/`rulesFor` in that adapter, and the `policy` helper in `OpenCode2AdapterV2.test.ts`.
+  - A fresh OpenCode server lists its built-in agents before it applies the user's config, so a list read in that window has no rules from `opencode.json`. On OpenCode's `agent.updated` event for a directory, `refreshAgentRules` drops the cached agent rules, reads them again and rewrites the sessions there. Without it, a session created in the second a server starts asks for everything. Likely conflict: the `follow` stream loop in that adapter.
 
 ## Versions
 
