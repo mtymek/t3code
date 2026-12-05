@@ -2314,6 +2314,118 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
       assert.equal(created.nativeThreadRef?.nativeId, SESSION);
     }),
   );
+
+  it.effect("reads the agent's rules again when OpenCode updates its agents", () =>
+    Effect.gen(function* () {
+      // A fresh server lists its built-in agents before it applies the user's config to them.
+      const bareRules = [...supervisedRules.slice(0, 3), ...buildPaths, ...buildPaths, ...mcpRules];
+      const configured = { action: "shell", resource: "*", effect: "allow" };
+      const updated = yield* Deferred.make<void>();
+      const runtime = yield* openCode2ReplayRuntime(
+        [
+          ...opening,
+          out("agent.list", "<any>"),
+          reply("agent.list", agentList),
+          out("session.create", {
+            location: { directory: WORK },
+            model: { providerID: "opencode", id: "big-pickle" },
+            permissions: bareRules,
+          }),
+          replyData("session.create", sessionInfo({ permissions: bareRules })),
+          {
+            type: "emit_inbound",
+            frame: {
+              type: "sdk.event",
+              event: {
+                id: "evt_agentupdated0001",
+                created: 1,
+                type: "agent.updated",
+                location: { directory: WORK },
+                data: {},
+                durable: { ...durable.durable, version: 1 },
+              },
+            },
+          },
+          out("agent.list", "<any>"),
+          reply("agent.list", {
+            ...agentList,
+            data: [
+              {
+                ...agentList.data[0],
+                permissions: [
+                  { action: "*", resource: "*", effect: "allow" },
+                  configured,
+                  ...buildPaths,
+                ],
+              },
+            ],
+          }),
+          out("session.update", {
+            sessionID: SESSION,
+            permissions: [...supervisedRules.slice(0, 3), configured, ...bareRules.slice(3)],
+          }),
+          reply("session.update", null),
+        ],
+        {
+          beforeResponse: (path) =>
+            path === `/api/session/${SESSION}` ? Deferred.succeed(updated, undefined) : Effect.void,
+        },
+      );
+      yield* runtime.ensureThread({
+        threadId,
+        modelSelection: bigPickle,
+        runtimePolicy: policy("auto"),
+      });
+      yield* Deferred.await(updated);
+    }),
+  );
+
+  it.effect("keeps the session rules when the agent read after an update fails", () =>
+    Effect.gen(function* () {
+      const bareRules = [...supervisedRules.slice(0, 3), ...buildPaths, ...buildPaths, ...mcpRules];
+      const read = yield* Deferred.make<void>();
+      const runtime = yield* openCode2ReplayRuntime(
+        [
+          ...opening,
+          out("agent.list", "<any>"),
+          reply("agent.list", agentList),
+          out("session.create", {
+            location: { directory: WORK },
+            model: { providerID: "opencode", id: "big-pickle" },
+            permissions: bareRules,
+          }),
+          replyData("session.create", sessionInfo({ permissions: bareRules })),
+          {
+            type: "emit_inbound",
+            frame: {
+              type: "sdk.event",
+              event: {
+                id: "evt_agentupdated0002",
+                created: 1,
+                type: "agent.updated",
+                location: { directory: WORK },
+                data: {},
+                durable: { ...durable.durable, version: 1 },
+              },
+            },
+          },
+          out("agent.list", "<any>"),
+          reply("agent.list", { status: 500, body: {} }),
+        ],
+        {
+          beforeResponse: (path) =>
+            path === "/api/agent" ? Deferred.succeed(read, undefined) : Effect.void,
+        },
+      );
+      yield* runtime.ensureThread({
+        threadId,
+        modelSelection: bigPickle,
+        runtimePolicy: policy("auto"),
+      });
+      yield* Deferred.await(read);
+      for (let step = 0; step < 20; step++) yield* Effect.yieldNow;
+    }),
+  );
   const reconnected = (
     active: Record<string, unknown>,
     ended?: "succeeded",
