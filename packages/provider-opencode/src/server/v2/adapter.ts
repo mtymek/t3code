@@ -4006,6 +4006,9 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         Stream.runForEach((event) =>
           lock.withPermit(
             Effect.gen(function* () {
+              if (event.type === "agent.updated" && event.location?.directory !== undefined) {
+                yield* refreshAgentRules(event.location.directory);
+              }
               yield* handleEvent(event);
               if (
                 event.type === "session.execution.started" ||
@@ -4213,6 +4216,23 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         state.rules = rules;
       }
       state.policy = policy;
+    });
+
+    // OpenCode lists a fresh server's built-in agents before it applies the user's config to them,
+    // so the first read can miss the agent's rules. It announces the applied config as agent.updated.
+    const refreshAgentRules = Effect.fnUntraced(function* (directory: string) {
+      const previous = agentRules.get(directory);
+      agentRules.delete(directory);
+      // A failed read would rewrite the sessions without the agent's rules.
+      if ((yield* agentRulesFor(directory)) === undefined) {
+        // Leave it for a later turn to read again, rather than drop the rules at the next write.
+        if (previous !== undefined) agentRules.set(directory, previous);
+        return;
+      }
+      for (const state of threads.values()) {
+        if (state.directory !== directory) continue;
+        yield* writeRules(state, state.policy).pipe(Effect.ignore({ log: true }));
+      }
     });
 
     const writeTitle = Effect.fnUntraced(function* (state: ThreadState, title: string) {
