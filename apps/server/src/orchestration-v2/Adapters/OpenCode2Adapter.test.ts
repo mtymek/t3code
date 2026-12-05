@@ -798,6 +798,73 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
+  const openAutoWithAgentUpdate = (
+    entries: ReadonlyArray<ProviderReplayEntry>,
+    awaited: (path: string) => boolean,
+  ) =>
+    Effect.gen(function* () {
+      // A fresh server lists its built-in agents before it applies the user's config to them.
+      const bareRules = autoRulesWith([]);
+      const reached = yield* Deferred.make<void>();
+      const harness = yield* openHarness(
+        [
+          ...opening,
+          ...req("agent.list", "<any>", agentList),
+          ...reqData(
+            "session.create",
+            { location: { directory: WORK }, permissions: bareRules },
+            sessionInfo({ permissions: bareRules }),
+          ),
+          {
+            type: "emit_inbound",
+            frame: {
+              type: "sdk.event",
+              event: {
+                id: "evt_agentupdated0001",
+                created: 1,
+                type: "agent.updated",
+                location: { directory: WORK },
+                data: {},
+              },
+            },
+          },
+          ...entries,
+        ],
+        {
+          beforeResponse: (path) =>
+            awaited(path) ? Deferred.succeed(reached, undefined).pipe(Effect.asVoid) : Effect.void,
+        },
+      );
+      yield* harness.ensureThread({ runtimePolicy: policy("auto") });
+      yield* Deferred.await(reached);
+    });
+
+  it.effect("reads the agent's rules again when OpenCode updates its agents", () => {
+    const configured = [rule("shell", "*", "allow")];
+    return openAutoWithAgentUpdate(
+      [
+        ...req("agent.list", "<any>", agentsWith(configured)),
+        ...req("session.update", {
+          sessionID: SESSION,
+          permissions: autoRulesWith(configured),
+        }),
+      ],
+      (path) => path === `/api/session/${SESSION}`,
+    );
+  });
+
+  it.effect("keeps the session rules when the agent read after an update fails", () => {
+    let reads = 0;
+    return Effect.gen(function* () {
+      yield* openAutoWithAgentUpdate(
+        req("agent.list", "<any>", { status: 500, body: {} }),
+        (path) => path === "/api/agent" && ++reads === 2,
+      );
+      // A session.update here would not match the finished transcript.
+      for (let step = 0; step < 20; step++) yield* Effect.yieldNow;
+    });
+  });
+
   it.effect("denies edits outside the plan directory in plan mode and lifts it after", () =>
     Effect.gen(function* () {
       const planPaths = [
