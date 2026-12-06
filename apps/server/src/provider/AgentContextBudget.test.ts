@@ -18,6 +18,9 @@ import { DeviceService } from "../device/DeviceService.ts";
 import { ServerEnvironment } from "../environment/ServerEnvironment.ts";
 import { GitManager } from "../git/GitManager.ts";
 import { GitWorkflowService } from "../git/GitWorkflowService.ts";
+import { JjStatusReader } from "../jj/JjStatusReader.ts";
+import { JjThreadWork } from "../jj/JjThreadWork.ts";
+import { JjWorkflow } from "../jj/JjWorkflow.ts";
 import { HostResources } from "../resourceTelemetry/HostResources.ts";
 import { McpSignIn } from "../mcpApps/McpSignIn.ts";
 import { TaskFolders } from "../workspace/TaskFolders.ts";
@@ -58,6 +61,7 @@ import { ServerSettingsService } from "../serverSettings.ts";
 import { SourceControlRepositoryService } from "../sourceControl/SourceControlRepositoryService.ts";
 import { GitVcsDriver } from "../vcs/GitVcsDriver.ts";
 import { VcsStatusBroadcaster } from "../vcs/VcsStatusBroadcaster.ts";
+import { ManagedWorkspaces } from "../workspace/ManagedWorkspaces.ts";
 import { buildCodexAdditionalContext } from "./CodexDeveloperInstructions.ts";
 import { DocumentText } from "./DocumentText.ts";
 import { EnvironmentThemeService } from "../environmentTheme.ts";
@@ -73,12 +77,16 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(EnvironmentThemeService)({}),
   Layer.mock(GitVcsDriver)({}),
   Layer.mock(GitWorkflowService)({}),
+  Layer.mock(JjStatusReader)({}),
+  Layer.mock(JjThreadWork)({}),
+  Layer.mock(JjWorkflow)({}),
   Layer.mock(HostResources)({}),
   Layer.mock(McpSignIn)({}),
   Layer.mock(TaskFolders)({}),
   Layer.mock(WorkspaceFolders)({}),
   Layer.mock(IssueService)({}),
   Layer.mock(ManagedProjectFolders)({ namedProjectsRoot: "" }),
+  Layer.mock(ManagedWorkspaces)({}),
   Layer.mock(McpProviderSessions)({}),
   ThreadViewers.layer,
   Layer.mock(OrchestratorV2)({}),

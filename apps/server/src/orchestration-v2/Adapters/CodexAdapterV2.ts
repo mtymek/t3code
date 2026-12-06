@@ -168,6 +168,7 @@ import {
   PROVIDER_RETRY_BUDGET_MS,
 } from "@t3tools/provider-core/server/failure";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import { ProviderThreadEnvironment } from "@t3tools/provider-core/server/threadEnvironment";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
@@ -1581,6 +1582,7 @@ function codexRetryTurnItem(
 interface TrackedRunningCommandItem {
   readonly id: string;
   readonly command: string;
+  readonly cwd: string;
   readonly aggregatedOutput?: string;
   readonly processId?: string;
 }
@@ -1771,6 +1773,7 @@ function codexThreadRuntimeParams(input: {
   readonly stdioMcpServers?: ReadonlyArray<string>;
   readonly modelSelection?: { readonly model: string };
   readonly runtimePolicy?: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+  readonly threadEnvironment?: Readonly<Record<string, string>>;
   readonly reasoningEffort?: string | undefined;
 }): {
   readonly cwd?: string;
@@ -1795,6 +1798,14 @@ function codexThreadRuntimeParams(input: {
       ...(input.reasoningEffort === undefined
         ? {}
         : { model_reasoning_effort: input.reasoningEffort }),
+      // The app-server process may serve several threads, so the thread's
+      // environment goes to its shell commands through config, not the process.
+      ...Object.fromEntries(
+        Object.entries(input.threadEnvironment ?? {}).map(([name, value]) => [
+          `shell_environment_policy.set.${name}`,
+          value,
+        ]),
+      ),
       // One app-server serves many threads, so the id goes in per-thread shell config, not its env.
       ...(input.threadId === null
         ? {}
@@ -2300,6 +2311,23 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                     }),
                 ),
               );
+        const resolveThreadRuntimeParams = Effect.fn("CodexAdapterV2.resolveThreadRuntimeParams")(
+          function* (
+            params: Omit<
+              Parameters<typeof codexThreadRuntimeParams>[0],
+              "mcpSession" | "threadEnvironment"
+            >,
+          ) {
+            return codexThreadRuntimeParams({
+              ...params,
+              mcpSession: yield* readMcpSession(params.threadId),
+              threadEnvironment:
+                params.threadId === null
+                  ? {}
+                  : yield* (yield* ProviderThreadEnvironment).forThread(params.threadId),
+            });
+          },
+        );
         const client = yield* clientFactory.open({
           instanceId: adapterOptions.instanceId,
           threadId: input.threadId,
@@ -3329,6 +3357,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               updatedAt: completedAt,
               type: "command_execution",
               input: tracked.command,
+              cwd: tracked.cwd,
               ...(tracked.aggregatedOutput === undefined
                 ? {}
                 : { output: tracked.aggregatedOutput }),
@@ -4724,6 +4753,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             ...(declined ? { toolNonExecutionKind: "declined" } : {}),
             type: "command_execution",
             input: item.command,
+            cwd: item.cwd,
             ...(output === null || output === undefined ? {} : { output }),
             ...(item.exitCode === null || item.exitCode === undefined
               ? {}
@@ -6166,6 +6196,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 yield* trackRunningCommandItem(payload.turnId, {
                   id: payload.item.id,
                   command: payload.item.command,
+                  cwd: payload.item.cwd,
                   ...(payload.item.aggregatedOutput === null ||
                   payload.item.aggregatedOutput === undefined
                     ? {}
@@ -8439,12 +8470,11 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               pinnedStdioMcpServers.delete(threadId);
               yield* resumeNativeThread(threadId, stdioMcpServers, {
                 excludeTurns: true,
-                ...codexThreadRuntimeParams({
+                ...(yield* resolveThreadRuntimeParams({
                   threadId: turnInput.threadId,
-                  mcpSession,
                   stdioMcpServers,
                   reasoningEffort: codexReasoningEffort(models, turnInput.modelSelection),
-                }),
+                })),
               }).pipe(withAppServerDeadline("thread/resume"));
             }
             const turnStartParams = yield* buildCodexTurnStartParams({
@@ -8695,19 +8725,19 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
         ) =>
           request.pipe(
             Effect.catchIf(isCodexThreadNotFoundError, () =>
-              Effect.all([
-                readMcpSession(providerThread.appThreadId),
-                readStdioMcpServers(undefined),
-              ]).pipe(
-                Effect.flatMap(([mcpSession, stdioMcpServers]) =>
-                  resumeNativeThread(threadId, stdioMcpServers, {
-                    excludeTurns: true,
-                    ...codexThreadRuntimeParams({
-                      threadId: providerThread.appThreadId,
-                      mcpSession,
-                      stdioMcpServers,
-                    }),
-                  }),
+              readStdioMcpServers(undefined).pipe(
+                Effect.flatMap((stdioMcpServers) =>
+                  resolveThreadRuntimeParams({
+                    threadId: providerThread.appThreadId,
+                    stdioMcpServers,
+                  }).pipe(
+                    Effect.flatMap((params) =>
+                      resumeNativeThread(threadId, stdioMcpServers, {
+                        excludeTurns: true,
+                        ...params,
+                      }),
+                    ),
+                  ),
                 ),
                 Effect.andThen(request),
               ),
@@ -8877,22 +8907,23 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               Effect.andThen(ensureInitialized),
               Effect.andThen(
                 Effect.all([
-                  mcpSessions.read(threadInput.threadId),
                   readStdioMcpServers(threadInput.runtimePolicy.cwd),
                   adapterOptions.models ?? Effect.succeed([]),
                 ]),
               ),
-              Effect.flatMap(([mcpSession, stdioMcpServers, models]) =>
+              Effect.flatMap(([stdioMcpServers, models]) =>
+                resolveThreadRuntimeParams({
+                  threadId: threadInput.threadId,
+                  stdioMcpServers,
+                  modelSelection: threadInput.modelSelection,
+                  runtimePolicy: threadInput.runtimePolicy,
+                  reasoningEffort: codexReasoningEffort(models, threadInput.modelSelection),
+                }).pipe(Effect.map((params) => ({ params, stdioMcpServers }))),
+              ),
+              Effect.flatMap(({ params, stdioMcpServers }) =>
                 client
                   .request("thread/start", {
-                    ...codexThreadRuntimeParams({
-                      threadId: threadInput.threadId,
-                      mcpSession,
-                      stdioMcpServers,
-                      modelSelection: threadInput.modelSelection,
-                      runtimePolicy: threadInput.runtimePolicy,
-                      reasoningEffort: codexReasoningEffort(models, threadInput.modelSelection),
-                    }),
+                    ...params,
                     threadSource: IdAllocator.isDelegatedTaskThread(threadInput.threadId)
                       ? "subagent"
                       : "user",
@@ -8936,9 +8967,8 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               const stdioMcpServers = yield* readStdioMcpServers(threadInput.runtimePolicy?.cwd);
               const resume = resumeNativeThread(nativeThreadId, stdioMcpServers, {
                 excludeTurns: true,
-                ...codexThreadRuntimeParams({
+                ...(yield* resolveThreadRuntimeParams({
                   threadId: appThreadId,
-                  mcpSession: yield* readMcpSession(appThreadId),
                   stdioMcpServers,
                   ...(threadInput.modelSelection === undefined
                     ? {}
@@ -8953,7 +8983,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   ...(threadInput.runtimePolicy === undefined
                     ? {}
                     : { runtimePolicy: threadInput.runtimePolicy }),
-                }),
+                })),
               });
               // Codex resumes an active goal's turns right after the response; own them before it.
               const previousRoot = rootProviderThreads.get(nativeThreadId);
@@ -10117,11 +10147,10 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 const stdioMcpServers = yield* readStdioMcpServers(undefined);
                 yield* resumeNativeThread(threadId, stdioMcpServers, {
                   excludeTurns: true,
-                  ...codexThreadRuntimeParams({
+                  ...(yield* resolveThreadRuntimeParams({
                     threadId: threadInput.providerThread.appThreadId,
-                    mcpSession: yield* readMcpSession(threadInput.providerThread.appThreadId),
                     stdioMcpServers,
-                  }),
+                  })),
                 });
               }
               const response = yield* ensureInitialized.pipe(
@@ -10166,27 +10195,27 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               const threadId = yield* getNativeThreadId(threadInput.sourceProviderThread);
               const boundary = yield* resolveCodexForkBoundary(threadInput);
               const stdioMcpServers = yield* readStdioMcpServers(threadInput.runtimePolicy?.cwd);
+              const params = yield* resolveThreadRuntimeParams({
+                threadId: threadInput.targetThreadId,
+                stdioMcpServers,
+                ...(threadInput.modelSelection === undefined
+                  ? {}
+                  : {
+                      modelSelection: threadInput.modelSelection,
+                      reasoningEffort: codexReasoningEffort(
+                        adapterOptions.models === undefined ? [] : yield* adapterOptions.models,
+                        threadInput.modelSelection,
+                      ),
+                    }),
+                ...(threadInput.runtimePolicy === undefined
+                  ? {}
+                  : { runtimePolicy: threadInput.runtimePolicy }),
+              });
               const fork = client.request("thread/fork", {
                 threadId,
                 excludeTurns: true,
                 ...(boundary.lastTurnId === undefined ? {} : { lastTurnId: boundary.lastTurnId }),
-                ...codexThreadRuntimeParams({
-                  threadId: threadInput.targetThreadId,
-                  mcpSession: yield* mcpSessions.read(threadInput.targetThreadId),
-                  stdioMcpServers,
-                  ...(threadInput.modelSelection === undefined
-                    ? {}
-                    : {
-                        modelSelection: threadInput.modelSelection,
-                        reasoningEffort: codexReasoningEffort(
-                          adapterOptions.models === undefined ? [] : yield* adapterOptions.models,
-                          threadInput.modelSelection,
-                        ),
-                      }),
-                  ...(threadInput.runtimePolicy === undefined
-                    ? {}
-                    : { runtimePolicy: threadInput.runtimePolicy }),
-                }),
+                ...params,
               });
               const response = yield* ensureInitialized.pipe(
                 Effect.andThen(

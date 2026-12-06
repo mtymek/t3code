@@ -72,7 +72,7 @@ it.effect(
               IdAllocator.layer,
               layerNoTrackedFolders,
               Layer.mock(CheckpointStore.CheckpointStore)({
-                isGitRepository: () => Effect.succeed(true),
+                isCheckpointable: () => Effect.succeed(true),
                 hasCheckpointRef: () => Effect.succeed(false),
                 captureCheckpoint: () => Effect.fail(captureError),
               }),
@@ -142,7 +142,7 @@ it.effect(
             IdAllocator.layer,
             layerNoTrackedFolders,
             Layer.mock(CheckpointStore.CheckpointStore)({
-              isGitRepository: () => Effect.succeed(true),
+              isCheckpointable: () => Effect.succeed(true),
               hasCheckpointRef: ({ checkpointRef }) =>
                 Ref.get(refs).pipe(Effect.map((current) => current.has(checkpointRef))),
               captureCheckpoint: ({ checkpointRef }) =>
@@ -228,7 +228,7 @@ it.effect.each([
           IdAllocator.layer,
           layerNoTrackedFolders,
           Layer.mock(CheckpointStore.CheckpointStore)({
-            isGitRepository: () => Effect.succeed(true),
+            isCheckpointable: () => Effect.succeed(true),
             hasCheckpointRef: () => Effect.succeed(false),
             copyCheckpointRef: () =>
               record("copy").pipe(
@@ -305,7 +305,7 @@ it.effect(
               submodules: () => Effect.succeed([]),
             }),
             Layer.mock(CheckpointStore.CheckpointStore)({
-              isGitRepository: (cwd) => record(`probe ${cwd}`).pipe(Effect.as(cwd !== "/wrapper")),
+              isCheckpointable: (cwd) => record(`probe ${cwd}`).pipe(Effect.as(cwd !== "/wrapper")),
               resolveCleanHead: (cwd) =>
                 Effect.gen(function* () {
                   // One repository is too slow for the turn to wait on.
@@ -456,7 +456,7 @@ it.effect("copies the baseline of a repository whose uncommitted work a turn lef
           IdAllocator.layer,
           layerNoTrackedFolders,
           Layer.mock(CheckpointStore.CheckpointStore)({
-            isGitRepository: () => Effect.succeed(true),
+            isCheckpointable: () => Effect.succeed(true),
             resolveCleanHead: () => Effect.succeed(null),
             hasCheckpointRef: () => Effect.succeed(true),
             copyCheckpointRefIfUnchanged: ({ fromCheckpointRef, toCheckpointRef, excludePaths }) =>
