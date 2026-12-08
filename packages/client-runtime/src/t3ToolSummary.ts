@@ -1711,6 +1711,28 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "jj-status": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural({ count }, { one: part`Checked the jj stack ${{ count }} time`, other: part`Checked the jj stack ${{ count }} times` })}`,
+          )
+        : resolve(
+            msg`${plural({ count }, { one: part`Tried to check the jj stack ${{ count }} time`, other: part`Tried to check the jj stack ${{ count }} times` })}`,
+          );
+      break;
+    }
+    case "jj-action": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural({ count }, { one: part`Ran jj actions ${{ count }} time`, other: part`Ran jj actions ${{ count }} times` })}`,
+          )
+        : resolve(
+            msg`${plural({ count }, { one: part`Tried to run jj actions ${{ count }} time`, other: part`Tried to run jj actions ${{ count }} times` })}`,
+          );
+      break;
+    }
     case "capabilities": {
       const count = selected.length;
       label = done

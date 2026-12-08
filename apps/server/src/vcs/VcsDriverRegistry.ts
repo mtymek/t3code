@@ -10,6 +10,9 @@ import * as Path from "effect/Path";
 import type { VcsDriverKind, VcsError, VcsRepositoryIdentity } from "@t3tools/contracts";
 import { VcsUnsupportedOperationError } from "@t3tools/contracts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
+import * as JjCli from "./JjCli.ts";
+import * as JjVcsDriver from "./JjVcsDriver.ts";
+import { findRepositoryMarker } from "./RepositoryMarker.ts";
 import * as VcsProjectConfig from "./VcsProjectConfig.ts";
 import * as VcsDriver from "./VcsDriver.ts";
 
@@ -26,6 +29,8 @@ export interface VcsDriverHandle {
   readonly kind: VcsDriverKind;
   readonly repository: VcsRepositoryIdentity;
   readonly driver: VcsDriver.VcsDriver["Service"];
+  /** Git commands work here: a Git repository, or a jj repository colocated with one. */
+  readonly gitCompatible: boolean;
 }
 
 export class VcsDriverRegistry extends Context.Service<
@@ -63,8 +68,10 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const projectConfig = yield* VcsProjectConfig.VcsProjectConfig;
   const git = yield* GitVcsDriver.makeVcsDriver;
+  const jj = yield* JjVcsDriver.makeVcsDriverShape();
   const drivers: Partial<Record<VcsDriverKind, VcsDriver.VcsDriver["Service"]>> = {
     git,
+    jj,
   };
 
   const get: VcsDriverRegistry["Service"]["get"] = (kind) => {
@@ -103,6 +110,7 @@ export const make = Effect.gen(function* () {
       kind,
       repository,
       driver,
+      gitCompatible: kind === "git" || findRepositoryMarker(cwd)?.colocated === true,
     } satisfies VcsDriverHandle;
   });
 
@@ -153,23 +161,39 @@ export const make = Effect.gen(function* () {
     },
   );
 
+  const detectKind = Effect.fn("VcsDriverRegistry.detectKind")(function* (
+    cwd: string,
+    kind: VcsDriverKind,
+  ) {
+    const key = detectionCacheKey(cwd, kind);
+    const cached = yield* Cache.get(detectionCache, key);
+    if (cached === null) return null;
+    const disk = yield* readDiskState(cwd, cached.handle.repository);
+    if (
+      disk?.repositoryOnDisk &&
+      disk.gitEntries.length === cached.gitEntries.length &&
+      disk.gitEntries.every((exists, index) => exists === cached.gitEntries[index])
+    ) {
+      return cached.handle;
+    }
+    yield* Cache.invalidate(detectionCache, key);
+    return (yield* Cache.get(detectionCache, key))?.handle ?? null;
+  });
+
   const detect: VcsDriverRegistry["Service"]["detect"] = Effect.fn("VcsDriverRegistry.detect")(
     function* (input) {
       const requestedKind = yield* projectConfig.resolveKind(input);
-      // Share cached Git probes across explicit checkpoint checks ("git") and project auto-detection.
-      const key = detectionCacheKey(input.cwd, normalizeDetectionKind(requestedKind));
-      const cached = yield* Cache.get(detectionCache, key);
-      if (cached === null) return null;
-      const disk = yield* readDiskState(input.cwd, cached.handle.repository);
+      // A colocated repository is a jj repository. An unsupported jj version
+      // falls back to Git, which still works in a colocated repository.
       if (
-        disk?.repositoryOnDisk &&
-        disk.gitEntries.length === cached.gitEntries.length &&
-        disk.gitEntries.every((exists, index) => exists === cached.gitEntries[index])
+        (requestedKind === "auto" || requestedKind === "unknown") &&
+        findRepositoryMarker(input.cwd)?.kind === "jj"
       ) {
-        return cached.handle;
+        const detected = yield* detectKind(input.cwd, "jj");
+        if (detected) return detected;
       }
-      yield* Cache.invalidate(detectionCache, key);
-      return (yield* Cache.get(detectionCache, key))?.handle ?? null;
+      // Share cached Git probes across explicit checkpoint checks ("git") and project auto-detection.
+      return yield* detectKind(input.cwd, normalizeDetectionKind(requestedKind));
     },
   );
 
@@ -206,5 +230,5 @@ export const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(VcsDriverRegistry, make).pipe(
-  Layer.provide(VcsProjectConfig.layer),
+  Layer.provide([VcsProjectConfig.layer, JjCli.layer]),
 );

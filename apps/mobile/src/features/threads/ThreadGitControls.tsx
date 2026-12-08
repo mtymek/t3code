@@ -39,6 +39,7 @@ import {
   linkedPullRequestMenuIcon,
   linkedPullRequestMenuSubtitle,
 } from "./ThreadGitControls.logic";
+import { jjBreadcrumb, jjPushState, jjStackViewFromStatus } from "./git/jj-stack-presentation";
 
 const NO_LINKED_PULL_REQUESTS: ReadonlyArray<ThreadPullRequestLink> = [];
 
@@ -103,7 +104,14 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   const openPullRequest = useOpenPullRequest({ context: thread ?? undefined });
   const { gitStatus, gitOperationLabel, onPull, onRunAction } = props;
 
-  const currentBranchLabel = gitStatus?.refName ?? props.currentBranch ?? gt`Detached HEAD`;
+  // A jj workspace swaps the branch label and the git overview for its stack.
+  const jjStack = jjStackViewFromStatus(gitStatus, String(threadId));
+  const statusTitle = jjStack
+    ? jjBreadcrumb(jjStack)
+    : compactMenuBranchLabel(gitStatus?.refName ?? props.currentBranch ?? gt`Detached HEAD`);
+  const statusSubtitle = jjStack
+    ? jjPushState(jjStack, messages)
+    : compactMenuStatus(gitStatus, messages);
   const busy = gitOperationLabel !== null;
   const isRepo = gitStatus?.isRepo ?? true;
   const hasPrimaryRemote = gitStatus?.hasPrimaryRemote ?? false;
@@ -269,7 +277,15 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
     });
   };
 
+  const isJj = jjStack !== null;
   const openGitInspector = () => {
+    if (isJj) {
+      navigation.navigate("JjStack", {
+        environmentId: String(environmentId),
+        threadId: String(threadId),
+      });
+      return;
+    }
     if (props.onOpenGitInspector) {
       props.onOpenGitInspector();
       return;
@@ -281,7 +297,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   };
 
   return {
-    currentBranchLabel,
+    isJj,
     isRepo,
     linkedPullRequests,
     openAllLinkedPullRequests,
@@ -292,6 +308,8 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
     quickActionHint,
     quickActionIcon,
     runQuickAction,
+    statusSubtitle,
+    statusTitle,
   };
 }
 
@@ -373,10 +391,10 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
         : [
             {
               id: "git-status",
-              title: compactMenuBranchLabel(model.currentBranchLabel),
+              title: model.statusTitle,
               icon: "point.topleft.down.curvedto.point.bottomright.up",
               disabled: true,
-              subtitle: compactMenuStatus(props.gitStatus, messages),
+              subtitle: model.statusSubtitle,
               onPress: () => {},
             },
           ]),
@@ -389,7 +407,8 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
             },
           ]
         : []),
-      ...(!repositoriesOnly && !linkedPrPlan.quickActionDuplicatesLinkedPr
+      // The quick action runs Git's stacked actions, which do not apply to a jj stack.
+      ...(!repositoriesOnly && !model.isJj && !linkedPrPlan.quickActionDuplicatesLinkedPr
         ? [
             {
               id: "git-quick-action",

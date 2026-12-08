@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { OrchestrationV2FileChangeDetail, OrchestrationV2TurnItem } from "@t3tools/contracts";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { parseGrepOutput } from "@t3tools/shared/grepOutput";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
@@ -94,18 +94,6 @@ function recordText(input: Record<string, unknown>, ...keys: ReadonlyArray<strin
   return undefined;
 }
 
-// Native apply_patch takes only patch text; the changed paths arrive in completed metadata.
-function applyPatchChanges(metadata: unknown) {
-  const files = (metadata as { readonly files?: unknown } | null | undefined)?.files;
-  return (Array.isArray(files) ? files : []).flatMap((file: unknown) => {
-    const operation = recordString(file, "type")?.trim();
-    const path = recordString(file, "filePath")?.trim();
-    if (operation === undefined || path === undefined) return [];
-    const movePath = recordString(file, "movePath")?.trim();
-    return [movePath ? { operation, path: movePath, oldPath: path } : { operation, path }];
-  });
-}
-
 function recordNumber(input: unknown, ...keys: ReadonlyArray<string>): number | undefined {
   if (typeof input !== "object" || input === null) return undefined;
   for (const key of keys) {
@@ -122,6 +110,48 @@ function stableJson(value: unknown): string {
   } catch {
     return String(value);
   }
+}
+
+/**
+ * Files an apply_patch call touches. The finished call's metadata lists them;
+ * while it runs, only the patch text's file headers name them.
+ */
+function patchFileChanges(
+  input: Record<string, unknown>,
+  completedMetadata: unknown,
+): Array<OrchestrationV2FileChangeDetail> {
+  const files =
+    typeof completedMetadata === "object" && completedMetadata !== null
+      ? (completedMetadata as Record<string, unknown>).files
+      : undefined;
+  if (Array.isArray(files)) {
+    return files.flatMap((file): Array<OrchestrationV2FileChangeDetail> => {
+      const path = recordString(file, "filePath")?.trim();
+      const operation = recordString(file, "type")?.trim();
+      if (path === undefined || operation === undefined) return [];
+      const movePath = recordString(file, "movePath")?.trim();
+      return [
+        movePath === undefined
+          ? { operation, path }
+          : { operation: "move", path: movePath, oldPath: path },
+      ];
+    });
+  }
+  const changes: Array<OrchestrationV2FileChangeDetail> = [];
+  for (const line of (recordString(input, "patchText") ?? "").split(/\r?\n/)) {
+    const file = /^\*\*\* (Add|Update|Delete) File:(.+)$/.exec(line);
+    const path = file?.[2]?.trim();
+    if (file?.[1] !== undefined && path) {
+      changes.push({ operation: file[1].toLowerCase(), path });
+      continue;
+    }
+    const movePath = /^\*\*\* Move to:(.+)$/.exec(line)?.[1]?.trim();
+    const previous = changes.at(-1);
+    if (movePath && previous?.operation === "update") {
+      changes[changes.length - 1] = { operation: "move", path: movePath, oldPath: previous.path };
+    }
+  }
+  return changes;
 }
 
 function nativeReadOutput(output: string): string {
@@ -301,10 +331,12 @@ export function openCodeToolTurnItem(
   switch (openCodeToolProjectionKind(tool.name)) {
     case "command_execution": {
       const exitCode = recordNumber(tool.completedMetadata, "exit", "exitCode");
+      const cwd = recordString(input, "workdir")?.trim();
       return {
         ...base,
         type: "command_execution",
         input: recordString(input, "command", "cmd") ?? stableJson(input),
+        ...(cwd === undefined ? {} : { cwd }),
         ...(output === undefined ? {} : { output }),
         ...(exitCode === undefined ? {} : { exitCode }),
       };
@@ -315,7 +347,9 @@ export function openCodeToolTurnItem(
       const diffStr =
         recordString(tool.completedMetadata, "diff", "patch") ??
         (base.status === "failed" && output?.trim() ? output : undefined);
-      const files = tool.name === "apply_patch" ? applyPatchChanges(tool.completedMetadata) : [];
+      const files = tool.name.toLowerCase().includes("patch")
+        ? patchFileChanges(input, tool.completedMetadata)
+        : [];
       // Clients read the diff of a lone add or delete change as raw file contents.
       const lone = files.length === 1 && ["add", "delete"].includes(files[0]?.operation ?? "");
       const changes = lone ? [] : files;
