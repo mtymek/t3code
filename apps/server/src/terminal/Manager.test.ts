@@ -659,6 +659,7 @@ it.layer(
                 Effect.succeed({
                   kind: "git",
                   repository: { rootPath: cwd },
+                  gitCompatible: true,
                 } as VcsDriverRegistry.VcsDriverHandle),
             }),
             Layer.mock(GitVcsDriver.GitVcsDriver)({}),

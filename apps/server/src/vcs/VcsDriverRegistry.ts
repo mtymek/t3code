@@ -10,6 +10,9 @@ import * as Path from "effect/Path";
 import type { VcsDriverKind, VcsError, VcsRepositoryIdentity } from "@t3tools/contracts";
 import { VcsUnsupportedOperationError } from "@t3tools/contracts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
+import * as JjCli from "./JjCli.ts";
+import * as JjVcsDriver from "./JjVcsDriver.ts";
+import { findRepositoryMarker } from "./RepositoryMarker.ts";
 import * as VcsProjectConfig from "./VcsProjectConfig.ts";
 import * as VcsDriver from "./VcsDriver.ts";
 
@@ -26,6 +29,8 @@ export interface VcsDriverHandle {
   readonly kind: VcsDriverKind;
   readonly repository: VcsRepositoryIdentity;
   readonly driver: VcsDriver.VcsDriver["Service"];
+  /** Git commands work here: a Git repository, or a jj repository colocated with one. */
+  readonly gitCompatible: boolean;
 }
 
 export class VcsDriverRegistry extends Context.Service<
@@ -39,21 +44,26 @@ export class VcsDriverRegistry extends Context.Service<
   }
 >()("t3/vcs/VcsDriverRegistry") {}
 
-function normalizeDetectionKind(requestedKind: VcsDriverKind | "auto"): VcsDriverKind {
-  return requestedKind === "auto" || requestedKind === "unknown" ? "git" : requestedKind;
+// Outside a jj repository, auto-detection is a Git probe and shares its cache entry.
+function normalizeDetectionKind(
+  cwd: string,
+  requestedKind: VcsDriverKind | "auto",
+): VcsDriverKind | "auto" {
+  if (requestedKind !== "auto" && requestedKind !== "unknown") return requestedKind;
+  return findRepositoryMarker(cwd)?.kind === "jj" ? "auto" : "git";
 }
 
-function detectionCacheKey(cwd: string, kind: VcsDriverKind): string {
-  return `${kind}\0${cwd}`;
+function detectionCacheKey(cwd: string, requestedKind: VcsDriverKind | "auto"): string {
+  return `${requestedKind}\0${cwd}`;
 }
 
 function parseDetectionCacheKey(key: string): {
   readonly cwd: string;
-  readonly kind: VcsDriverKind;
+  readonly requestedKind: VcsDriverKind | "auto";
 } {
   const separatorIndex = key.indexOf("\0");
   return {
-    kind: key.slice(0, separatorIndex) as VcsDriverKind,
+    requestedKind: key.slice(0, separatorIndex) as VcsDriverKind | "auto",
     cwd: key.slice(separatorIndex + 1),
   };
 }
@@ -63,8 +73,10 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const projectConfig = yield* VcsProjectConfig.VcsProjectConfig;
   const git = yield* GitVcsDriver.makeVcsDriver;
+  const jj = yield* JjVcsDriver.makeVcsDriverShape();
   const drivers: Partial<Record<VcsDriverKind, VcsDriver.VcsDriver["Service"]>> = {
     git,
+    jj,
   };
 
   const get: VcsDriverRegistry["Service"]["get"] = (kind) => {
@@ -103,7 +115,28 @@ export const make = Effect.gen(function* () {
       kind,
       repository,
       driver,
+      gitCompatible: kind === "git" || findRepositoryMarker(cwd)?.colocated === true,
     } satisfies VcsDriverHandle;
+  });
+
+  const detectResolvedKind = Effect.fn("VcsDriverRegistry.detectResolvedKind")(function* (input: {
+    readonly cwd: string;
+    readonly requestedKind: VcsDriverKind | "auto";
+  }) {
+    const requestedKind = input.requestedKind;
+
+    if (requestedKind !== "auto" && requestedKind !== "unknown") {
+      const driver = yield* get(requestedKind);
+      return yield* detectWithDriver(requestedKind, driver, input.cwd);
+    }
+
+    // A colocated repository is a jj repository. An unsupported jj version
+    // falls back to Git, which still works in a colocated repository.
+    if (findRepositoryMarker(input.cwd)?.kind === "jj") {
+      const detected = yield* detectWithDriver("jj", jj, input.cwd);
+      if (detected) return detected;
+    }
+    return yield* detectWithDriver("git", git, input.cwd);
   });
 
   // Symlinks can put cwd outside root; then inspect cwd alone.
@@ -137,11 +170,10 @@ export const make = Effect.gen(function* () {
   >(
     (key) =>
       Effect.gen(function* () {
-        const { cwd, kind } = parseDetectionCacheKey(key);
-        const driver = yield* get(kind);
-        const handle = yield* detectWithDriver(kind, driver, cwd);
+        const input = parseDetectionCacheKey(key);
+        const handle = yield* detectResolvedKind(input);
         if (handle === null) return null;
-        const disk = yield* readDiskState(cwd, handle.repository);
+        const disk = yield* readDiskState(input.cwd, handle.repository);
         return { handle, gitEntries: disk?.gitEntries ?? [] };
       }),
     {
@@ -156,8 +188,7 @@ export const make = Effect.gen(function* () {
   const detect: VcsDriverRegistry["Service"]["detect"] = Effect.fn("VcsDriverRegistry.detect")(
     function* (input) {
       const requestedKind = yield* projectConfig.resolveKind(input);
-      // Share cached Git probes across explicit checkpoint checks ("git") and project auto-detection.
-      const key = detectionCacheKey(input.cwd, normalizeDetectionKind(requestedKind));
+      const key = detectionCacheKey(input.cwd, normalizeDetectionKind(input.cwd, requestedKind));
       const cached = yield* Cache.get(detectionCache, key);
       if (cached === null) return null;
       const disk = yield* readDiskState(input.cwd, cached.handle.repository);
@@ -206,5 +237,5 @@ export const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(VcsDriverRegistry, make).pipe(
-  Layer.provide(VcsProjectConfig.layer),
+  Layer.provide([VcsProjectConfig.layer, JjCli.layer]),
 );

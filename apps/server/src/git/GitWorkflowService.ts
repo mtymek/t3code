@@ -257,6 +257,13 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
           }),
       ),
     );
+    if (!handle.gitCompatible) {
+      return yield* new GitManagerError({
+        operation,
+        cwd,
+        detail: `The ${operation} workflow currently supports Git repositories only; detected ${handle.kind}. (${cwd})`,
+      });
+    }
     return handle;
   });
 
@@ -279,6 +286,14 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
           }),
       ),
     );
+    if (!handle.gitCompatible) {
+      return yield* new GitCommandError({
+        operation,
+        command: "vcs-route",
+        cwd,
+        detail: `The ${operation} command currently supports Git repositories only; detected ${handle.kind}.`,
+      });
+    }
     return handle;
   });
 
@@ -303,6 +318,13 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
       if (!handle) {
         return false;
       }
+      if (!handle.gitCompatible) {
+        return yield* new GitManagerError({
+          operation,
+          cwd,
+          detail: `The ${operation} workflow currently supports Git repositories only; detected ${handle.kind}. (${cwd})`,
+        });
+      }
       return true;
     },
   );
@@ -322,10 +344,8 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
           }),
       ),
     );
-    if (!handle) {
-      return false;
-    }
-    return true;
+    // A jj repository without a Git worktree has no Git refs to list.
+    return handle?.gitCompatible === true;
   });
 
   const routeGitManager =
@@ -339,7 +359,9 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
   return GitWorkflowService.of({
     repositoryRoot: Effect.fn("GitWorkflowService.repositoryRoot")(function (cwd) {
       return registry.detect({ cwd }).pipe(
-        Effect.map((handle) => (handle?.kind === "git" ? handle.repository.rootPath : null)),
+        Effect.map((handle) =>
+          handle?.gitCompatible === true ? handle.repository.rootPath : null,
+        ),
         Effect.mapError(
           (cause) =>
             new GitManagerError({
