@@ -6899,6 +6899,52 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
           assert.include(terminal.failure.message, "/compact");
       }).pipe(Effect.provide(layerAdapterTest)),
   );
+
+  it.effect("reports the changed path and operation of Claude file tools", () =>
+    Effect.gen(function* () {
+      const h = yield* makeClaudeHarness();
+      yield* h.startTurn("Edit the files");
+      const tools = [
+        {
+          id: "notebook",
+          name: "NotebookEdit",
+          input: { notebook_path: "/workspace/a.ipynb", new_source: "x" },
+        },
+        { id: "write", name: "Write", input: { file_path: "/workspace/new.ts", content: "x" } },
+      ];
+      yield* h.claude.emitAll([
+        F.assistantToolUse(tools),
+        ...tools.map((tool) =>
+          F.toolResult(
+            { toolUseId: tool.id, content: "ok" },
+            tool.id === "write"
+              ? {
+                  toolUseResult: {
+                    type: "create",
+                    filePath: "/workspace/new.ts",
+                    content: "x",
+                    structuredPatch: [],
+                    originalFile: null,
+                  },
+                }
+              : {},
+          ),
+        ),
+      ]);
+      yield* h.finishTurn("Edited");
+      const operations = h.harness
+        .eventsOf("turn_item.updated")
+        .flatMap((event) =>
+          event.turnItem.type === "file_change" && event.turnItem.status === "completed"
+            ? [[event.turnItem.fileName, event.turnItem.operation]]
+            : [],
+        );
+      assert.deepEqual(operations, [
+        ["/workspace/a.ipynb", "edit"],
+        ["/workspace/new.ts", "create"],
+      ]);
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
 });
 
 describe("ClaudeAdapter rollback", () => {

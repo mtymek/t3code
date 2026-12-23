@@ -198,6 +198,10 @@
     "./server/usageLimits": {
       "types": "./src/server/usageLimits.ts",
       "import": "./src/server/usageLimits.ts"
+    },
+    "./server/threadEnvironment": {
+      "types": "./src/server/threadEnvironment.ts",
+      "import": "./src/server/threadEnvironment.ts"
     }
   },
   "scripts": {

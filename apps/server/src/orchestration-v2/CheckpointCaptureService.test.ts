@@ -347,6 +347,56 @@ it.layer(layerProjectionStoreTest)("CheckpointCaptureServiceV2", (it) => {
       }),
   );
 
+  it.effect("settles without capturing a run that failed before its turn started", () =>
+    Effect.gen(function* () {
+      const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+      const now = yield* DateTime.now;
+      const threadId = ThreadId.make("thread:checkpoint-capture-failed-early");
+      const runId = RunId.make("run:checkpoint-capture-failed-early");
+      yield* projectionStore.apply(
+        threadCreatedEvent(
+          "event:checkpoint-capture-failed-early:thread",
+          makeThread(threadId, now, { projectId }),
+        ),
+      );
+      yield* projectionStore.apply(
+        runEvent(
+          "event:checkpoint-capture-failed-early:run",
+          "run.updated",
+          makeRun(threadId, runId, now, { status: "failed", completedAt: now }),
+          now,
+        ),
+      );
+
+      const realEventSink = yield* EventSink.EventSinkV2;
+      const committed = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+      yield* CheckpointCaptureService.CheckpointCaptureServiceV2.pipe(
+        Effect.flatMap((service) =>
+          service.execute({
+            threadId,
+            runId,
+            scopeId: CheckpointScopeId.make("scope:checkpoint-capture-failed-early"),
+          }),
+        ),
+        Effect.provide(
+          Layer.fresh(CheckpointCaptureService.layer).pipe(
+            Layer.provide(
+              Layer.mergeAll(
+                IdAllocator.layer,
+                decoratedCheckpointServiceLayer({
+                  capture: () => Effect.die("a run without a turn has nothing to capture"),
+                }),
+                observeEventSink(realEventSink, (events) => Ref.set(committed, events)),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      assert.deepEqual(yield* Ref.get(committed), []);
+    }),
+  );
+
   // Stop can be accepted while the provider's successful terminal is being written: the run is
   // then `waiting` with a stored request and no result, and capture is what settles it.
   it.effect("ends a waiting run as interrupted when Stop was accepted before capture", () =>

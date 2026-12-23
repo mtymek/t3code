@@ -1599,6 +1599,9 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 ...base,
                 type: "command_execution",
                 input: toolCall.args.command,
+                ...(toolCall.args.workingDirectory?.trim()
+                  ? { cwd: toolCall.args.workingDirectory.trim() }
+                  : {}),
                 ...(outputText.length === 0 ? {} : { output: outputText }),
                 ...(toolCall.result?.status === "success"
                   ? { exitCode: toolCall.result.value.exitCode }

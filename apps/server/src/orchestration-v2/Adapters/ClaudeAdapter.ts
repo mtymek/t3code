@@ -276,6 +276,7 @@ import {
   providerProcessExitGuidance,
 } from "@t3tools/provider-core/server/failure";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import { ProviderThreadEnvironment } from "@t3tools/provider-core/server/threadEnvironment";
 import { providerMessageTextWithAttachmentPaths } from "@t3tools/provider-core/server/attachmentPrompt";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
@@ -4573,11 +4574,10 @@ function parseClaudeBackgroundTaskEntry(
   });
 }
 
+const CLAUDE_FILE_PATH_FIELDS = ["file_path", "notebook_path", "path", "filename", "fileName"];
+
 function fileNameFromClaudeTool(toolName: string, input: ClaudeNativeToolInput): string {
-  return (
-    firstStringInputField(input, ["file_path", "notebook_path", "path", "filename", "fileName"]) ??
-    `${toolName} result`
-  );
+  return firstStringInputField(input, CLAUDE_FILE_PATH_FIELDS) ?? `${toolName} result`;
 }
 
 type ClaudeNativeToolOutput =
@@ -4875,7 +4875,7 @@ function summarizeClaudeToolRequest(toolName: string, input: ClaudeNativeToolInp
   if (command !== undefined) {
     return `${toolName}: ${withoutTrailingHighSurrogate(command.slice(0, 400))}`;
   }
-  const path = firstStringInputField(input, ["file_path", "path", "filename", "fileName"]);
+  const path = firstStringInputField(input, CLAUDE_FILE_PATH_FIELDS);
   if (path !== undefined) {
     return `${toolName}: ${withoutTrailingHighSurrogate(path.slice(0, 400))}`;
   }
@@ -15508,6 +15508,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             turnInput.nativeThreadHasTurns ?? turnInput.providerTurnOrdinal > 1;
           const shouldResume =
             resumeSessionAt !== undefined || openedWithResume || hasPersistedProviderTurn;
+          const threadEnvironment = yield* (yield* ProviderThreadEnvironment).forThread(
+            turnInput.threadId,
+          );
           const sdkSettings = withThreadSkillSettings(
             launchArgSettings === undefined
               ? undefined
@@ -15536,6 +15539,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               {
                 ...adapterOptions.environment,
                 ...ProviderAdapter.runtimePolicyEnvironment(turnInput.runtimePolicy),
+                ...threadEnvironment,
               },
               turnInput.appThread,
               turnInput.appThread.lineage.relationshipToParent === "subagent"

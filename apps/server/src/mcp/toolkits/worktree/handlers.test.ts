@@ -28,6 +28,7 @@ import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import * as BackgroundPolicy from "../../../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../../../background/HostPowerMonitor.ts";
 import * as GitWorkflowService from "../../../git/GitWorkflowService.ts";
+import * as JjStatusReader from "../../../jj/JjStatusReader.ts";
 import * as EventSink from "../../../orchestration-v2/EventSink.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
 import type * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -36,6 +37,7 @@ import * as ProjectSetupScriptRunner from "../../../project/ProjectSetupScriptRu
 import * as DesktopTelemetryReceiver from "../../../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import * as JjCli from "../../../vcs/JjCli.ts";
 import * as VcsStatusBroadcaster from "../../../vcs/VcsStatusBroadcaster.ts";
 import * as LayoutCommandApprovals from "../../../workspace/LayoutCommandApprovals.ts";
 import * as TaskFolders from "../../../workspace/TaskFolders.ts";
@@ -178,6 +180,7 @@ const handoffFrom = <A, E>(
     ).pipe(Layer.provide(layerTaskFolders)),
   );
   const layerVcsStatusBroadcaster = VcsStatusBroadcaster.layer.pipe(
+    Layer.provide(JjStatusReader.layer.pipe(Layer.provide(JjCli.layer))),
     Layer.provide(
       BackgroundPolicy.layer.pipe(
         Layer.provide(HostPowerMonitor.layer),

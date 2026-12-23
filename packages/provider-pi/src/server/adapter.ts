@@ -71,6 +71,7 @@ import {
   makeProviderRetryTurnItem,
 } from "@t3tools/provider-core/server/failure";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import { ProviderThreadEnvironment } from "@t3tools/provider-core/server/threadEnvironment";
 import {
   findReportedPiModel,
   makePiRpcConnection,
@@ -469,6 +470,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
       if (!resolvedLaunchArgs.ok) {
         return yield* protocolError(resolvedLaunchArgs.message);
       }
+      const threadEnvironment = yield* (yield* ProviderThreadEnvironment).forThread(input.threadId);
       // A relative --session-dir yields a cwd-relative sessionFile; a moved thread must still find it.
       const stateSessionFile = (stateData: unknown) => {
         const file = recordString(stateData, "sessionFile");
@@ -504,6 +506,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             environment: {
               ...options.environment,
               ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
+              ...threadEnvironment,
               T3CODE_THREAD_ID: input.threadId,
             },
             mcpSession,

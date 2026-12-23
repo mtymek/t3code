@@ -30,6 +30,7 @@ import type {
 import { GitCommandError, GitManagerError } from "@t3tools/contracts";
 import { applyGitStatusStreamEvent } from "@t3tools/shared/git";
 
+import * as JjStatusReader from "../jj/JjStatusReader.ts";
 import * as VcsAutomaticFetchInterval from "./VcsAutomaticFetchInterval.ts";
 import * as VcsStatusBroadcaster from "./VcsStatusBroadcaster.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
@@ -151,6 +152,20 @@ function makeTestGitManager(
   });
 }
 
+// These cases cover Git repositories; jj status is the reader's own test.
+const layerBroadcaster = VcsStatusBroadcaster.layer.pipe(
+  Layer.provide(
+    Layer.succeed(
+      JjStatusReader.JjStatusReader,
+      JjStatusReader.JjStatusReader.of({
+        localStatus: (_cwd, gitStatus) => gitStatus,
+        isJjWithoutGit: () => Effect.succeed(false),
+        read: () => Effect.succeed(null),
+      }),
+    ),
+  ),
+);
+
 function layerTestFor(state: {
   currentLocalStatus: VcsStatusLocalResult;
   currentRemoteStatus: VcsStatusRemoteResult | null;
@@ -177,7 +192,7 @@ function layerTestFor(state: {
   failLocalStatus?: boolean;
   onLocalStatusFailure?: Effect.Effect<void>;
 }) {
-  return VcsStatusBroadcaster.layer.pipe(
+  return layerBroadcaster.pipe(
     Layer.provideMerge(
       state.fileSystem
         ? Layer.merge(Layer.succeed(FileSystem.FileSystem, state.fileSystem), Path.layer)
@@ -357,6 +372,60 @@ function layerBackgroundPolicy(shouldRunScopeWork: (scope: BackgroundScope) => b
 }
 
 describe("VcsStatusBroadcaster", () => {
+  it.effect("reads a jj checkout without Git without asking Git for its branch", () => {
+    const gitOnly = Effect.die("a jj checkout without Git must not reach Git");
+    const jjLocal: VcsStatusLocalResult = { ...baseLocalStatus, refName: null };
+    return Effect.gen(function* () {
+      const broadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;
+      const status = yield* broadcaster.getStatus({ cwd: "/jj-repo" });
+      assert.isNull(status.refName);
+      assert.isFalse(status.hasUpstream);
+      yield* broadcaster.refreshBranchStatus({ cwd: "/jj-repo" });
+    }).pipe(
+      Effect.provide(
+        VcsStatusBroadcaster.layer.pipe(
+          Layer.provideMerge(
+            Layer.merge(
+              Layer.succeed(
+                FileSystem.FileSystem,
+                FileSystem.makeNoop({ realPath: (cwd) => Effect.succeed(cwd) }),
+              ),
+              Path.layer,
+            ),
+          ),
+          Layer.provide(layerBackgroundPolicy(() => true)),
+          Layer.provide(
+            Layer.succeed(
+              VcsAutomaticFetchInterval.VcsAutomaticFetchInterval,
+              Effect.succeed(Duration.seconds(30)),
+            ),
+          ),
+          Layer.provide(
+            Layer.succeed(
+              JjStatusReader.JjStatusReader,
+              JjStatusReader.JjStatusReader.of({
+                localStatus: () => Effect.succeed(jjLocal),
+                isJjWithoutGit: () => Effect.succeed(true),
+                read: () => Effect.succeed(null),
+              }),
+            ),
+          ),
+          Layer.provide(
+            Layer.succeed(
+              GitWorkflowService.GitWorkflowService,
+              makeTestWorkflowService({
+                localStatus: () => gitOnly,
+                currentBranch: () => gitOnly,
+                remoteStatus: () => gitOnly,
+              }),
+            ),
+          ),
+        ),
+      ),
+      Effect.scoped,
+    );
+  });
+
   it.effect("does not replay an older status over the initial snapshot while connecting", () => {
     const state: Parameters<typeof layerTestFor>[0] = {
       currentLocalStatus: baseLocalStatus,
@@ -819,7 +888,7 @@ describe("VcsStatusBroadcaster", () => {
         isDefaultRef: true,
         refName: "main",
       };
-      const layerTest = VcsStatusBroadcaster.layer.pipe(
+      const layerTest = layerBroadcaster.pipe(
         Layer.provideMerge(NodeServices.layer),
         Layer.provide(layerBackgroundPolicy(() => true)),
         Layer.provide(
@@ -945,6 +1014,7 @@ describe("VcsStatusBroadcaster", () => {
           kind: "git" as const,
           repository: repositories.get(cwd)!,
           driver: vcsDriver,
+          gitCompatible: true,
         });
       const layerWorkflow = GitWorkflowService.layer.pipe(
         Layer.provide(driverLayerGated),
@@ -1013,7 +1083,7 @@ describe("VcsStatusBroadcaster", () => {
         assert.equal(yield* fs.readFileString(path.join(cwd, "remote.txt")), "updated\n");
       }).pipe(
         Effect.provide(
-          VcsStatusBroadcaster.layer.pipe(
+          layerBroadcaster.pipe(
             Layer.provideMerge(layerWorkflow),
             Layer.provide(layerBackgroundPolicy(() => true)),
             Layer.provide(
@@ -1886,7 +1956,7 @@ describe("VcsStatusBroadcaster", () => {
     };
     let remoteInterruptedDeferred: Deferred.Deferred<void, never> | null = null;
     let remoteStartedDeferred: Deferred.Deferred<void, never> | null = null;
-    const layerTest = VcsStatusBroadcaster.layer.pipe(
+    const layerTest = layerBroadcaster.pipe(
       Layer.provideMerge(NodeServices.layer),
       Layer.provide(layerBackgroundPolicy(() => true)),
       Layer.provide(

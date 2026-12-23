@@ -142,6 +142,7 @@ import {
   type PullRequestRef,
   WS_METHODS,
   WsRpcGroup,
+  ForkWsRpcGroup,
 } from "@t3tools/contracts";
 import {
   HttpRouter,
@@ -280,6 +281,9 @@ import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as VcsProvisioningService from "./vcs/VcsProvisioningService.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
+import * as JjThreadWork from "./jj/JjThreadWork.ts";
+import * as JjTurnService from "./jj/JjTurnService.ts";
+import * as JjWorkflow from "./jj/JjWorkflow.ts";
 import { assertCheckoutIdle } from "./git/sharedCheckoutGuard.ts";
 import { refreshPushedPullRequests } from "./git/refreshPushedPullRequests.ts";
 import { linkCreatedPullRequest } from "./git/linkCreatedPullRequest.ts";
@@ -1210,9 +1214,31 @@ const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
 const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
+// Fork RPCs register in a layer of their own, so upstream's handler map merges without conflicts.
+const ServerForkWsRpcGroup = ForkWsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
+const ServerUpstreamWsRpcGroup = ServerWsRpcGroup.omit(
+  WS_METHODS.vcsJjRunAction,
+  WS_METHODS.vcsJjAssignPaths,
+  WS_METHODS.vcsJjThreadWork,
+);
 
-type ServerWsRpc = RpcGroup.Rpcs<typeof ServerWsRpcGroup>;
-const serverWsRpcs = Array.from(ServerWsRpcGroup.requests.values());
+const layerForkWsRpc = ServerForkWsRpcGroup.toLayer(
+  Effect.gen(function* () {
+    const jjWorkflow = yield* JjWorkflow.JjWorkflow;
+    const jjTurns = yield* JjTurnService.JjTurnService;
+    const jjThreadWork = yield* JjThreadWork.JjThreadWork;
+    return ServerForkWsRpcGroup.of({
+      [WS_METHODS.vcsJjRunAction]: (input) => jjWorkflow.runAction(input),
+      [WS_METHODS.vcsJjThreadWork]: (input) =>
+        jjThreadWork.find(input.threadId).pipe(Effect.map((repositories) => ({ repositories }))),
+      [WS_METHODS.vcsJjAssignPaths]: (input) =>
+        jjTurns.assignPaths(input).pipe(Effect.map((assigned) => ({ assigned }))),
+    });
+  }),
+);
+
+type ServerWsRpc = RpcGroup.Rpcs<typeof ServerUpstreamWsRpcGroup>;
+const serverWsRpcs = Array.from(ServerUpstreamWsRpcGroup.requests.values());
 
 const pickServerWsRpcGroup = <const Tags extends ReadonlyArray<ServerWsRpc["_tag"]>>(
   tags: Tags,
@@ -3343,6 +3369,7 @@ const layerWsRpc = (
     }),
     layerVcsStatusAndWorkspaceWsRpc,
     layerTerminalWsRpc,
+    layerForkWsRpc,
     Layer.effectContext(
       Effect.gen(function* () {
         const currentSessionId = currentSession.sessionId;

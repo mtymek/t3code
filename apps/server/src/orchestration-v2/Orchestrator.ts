@@ -260,6 +260,7 @@ import {
   isForkableSourceRunStatus,
   ThreadForkServiceV2,
 } from "./ThreadForkService.ts";
+import { VcsTurnHooks } from "./VcsTurnHooks.ts";
 import { canShareGroup, newGroupFor } from "./threadGroups.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -1954,6 +1955,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       .resolve({ thread, modelSelection, includeWorkspace: false })
       .pipe(Effect.map((policy) => policy.cwd));
   const threadForkService = yield* ThreadForkServiceV2;
+  const vcsTurnHooks = yield* VcsTurnHooks;
   const threadDispatch = yield* ThreadCommandExecutor.ThreadCommandExecutor;
   // Usage snapshots repeat the running turn. Once the queue is empty, only parking
   // another steer under the thread lock can give this attempt something to deliver.
@@ -7136,7 +7138,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const madeGroup =
       groupsFork && sourceGroup === undefined ? newGroupFor(sourceProjection.thread) : undefined;
     const group = groupsFork ? (sourceGroup ?? madeGroup) : undefined;
-    const { targetThread, transfer } = yield* threadForkService
+    const planned = yield* threadForkService
       .plan({
         sourceProjection,
         sourceRun,
@@ -7159,6 +7161,22 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         createdAt: now,
       })
       .pipe(mapDispatchError(command));
+    // A side chat works in its parent's checkout and sees the parent's live edits.
+    const forkWorkspace =
+      command.sideChat === true
+        ? null
+        : yield* vcsTurnHooks
+            .prepareForkWorkspace({
+              sourceThreadId: command.sourceThreadId,
+              targetThreadId: command.targetThreadId,
+              title: planned.targetThread.title,
+            })
+            .pipe(mapDispatchError(command));
+    const targetThread =
+      forkWorkspace === null
+        ? planned.targetThread
+        : { ...planned.targetThread, worktreePath: forkWorkspace };
+    const { transfer } = planned;
 
     yield* emitEvent({
       type: "thread.created",
@@ -7308,6 +7326,22 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       });
     }
 
+    // A fork in its own jj workspace brings its changes back with the context.
+    yield* vcsTurnHooks
+      .mergeBackFiles({
+        sourceThreadId: command.sourceThreadId,
+        targetThreadId: command.targetThreadId,
+      })
+      .pipe(
+        Effect.mapError(
+          (cause) =>
+            new OrchestratorDispatchError({
+              commandId: command.commandId,
+              commandType: command.type,
+              cause: cause.message,
+            }),
+        ),
+      );
     const sourceProviderThread = providerThreadForRun(sourceProjection, sourceRun);
     const now = command.createdAt ?? (yield* DateTime.now);
     const emitEvent = emit(events, command);

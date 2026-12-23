@@ -1777,6 +1777,22 @@ function resolvedPathInfo(
   return undefined;
 }
 
+/** Every file a tool call names in its locations or ACP v1 diff content. */
+function filePathsFromToolCall(toolCall: AcpToolCallState): Array<string> {
+  const { locations, content } = toolCall.data;
+  const entries = [
+    ...(Array.isArray(locations) ? locations : []),
+    ...(Array.isArray(content)
+      ? content.filter((entry) => unknownRecord(entry)?.type === "diff")
+      : []),
+  ];
+  const paths = entries.flatMap((entry) => {
+    const path = unknownRecord(entry)?.path;
+    return typeof path === "string" && path.trim().length > 0 ? [path.trim()] : [];
+  });
+  return [...new Set(paths)];
+}
+
 function pathFromToolCall(toolCall: AcpToolCallState): string | undefined {
   return resolvedPathInfo(toolCall)?.path.trim();
 }
@@ -2585,12 +2601,23 @@ function buildAcpStandardToolTurnItem(input: {
         : toolCall.kind === "edit"
           ? acpDiffOperation(diff, fileName)
           : toolCall.kind;
+      const changedPaths = filePathsFromToolCall(toolCall);
+      const changeOperation = toolCall.kind === "edit" ? "update" : toolCall.kind;
       const unpreviewable = acpToolCallDiffUnpreviewable(toolCall.data.content);
       return {
         ...base,
         type: "file_change",
         fileName,
         ...(operation === undefined ? {} : { operation }),
+        // `operation` describes a lone file; the list is only for paths beyond `fileName`.
+        ...(changedPaths.every((changedPath) => changedPath === fileName)
+          ? {}
+          : {
+              changes: changedPaths.map((changedPath) => ({
+                operation: changeOperation,
+                path: changedPath,
+              })),
+            }),
         ...(snippet ?? (unpreviewable || diffText === undefined ? {} : { diffStr: diffText })),
       };
     }

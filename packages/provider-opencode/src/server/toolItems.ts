@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { OrchestrationV2FileChangeDetail, OrchestrationV2TurnItem } from "@t3tools/contracts";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { parseGrepOutput } from "@t3tools/shared/grepOutput";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
@@ -102,15 +102,38 @@ function recordText(input: Record<string, unknown>, ...keys: ReadonlyArray<strin
 }
 
 // OpenCode 1's apply_patch and OpenCode 2's patch take only patch text, not paths.
-function patchChanges(metadata: unknown) {
+function patchChanges(
+  input: Record<string, unknown>,
+  metadata: unknown,
+): Array<OrchestrationV2FileChangeDetail> {
   const files = (metadata as { readonly files?: unknown } | null | undefined)?.files;
-  return (Array.isArray(files) ? files : []).flatMap((file: unknown) => {
+  if (!Array.isArray(files)) return patchHeaderChanges(recordText(input, "patchText") ?? "");
+  return files.flatMap((file: unknown) => {
     const operation = recordString(file, "type", "status")?.trim();
     const path = recordString(file, "filePath", "file")?.trim();
     if (operation === undefined || path === undefined) return [];
     const movePath = recordString(file, "movePath")?.trim();
     return [movePath ? { operation, path: movePath, oldPath: path } : { operation, path }];
   });
+}
+
+/** Files a patch without metadata names. */
+function patchHeaderChanges(patchText: string): Array<OrchestrationV2FileChangeDetail> {
+  const changes: Array<OrchestrationV2FileChangeDetail> = [];
+  for (const line of patchText.split(/\r?\n/)) {
+    const file = /^\*\*\* (Add|Update|Delete) File:(.+)$/.exec(line);
+    const path = file?.[2]?.trim();
+    if (file?.[1] !== undefined && path) {
+      changes.push({ operation: file[1].toLowerCase(), path });
+      continue;
+    }
+    const movePath = /^\*\*\* Move to:(.+)$/.exec(line)?.[1]?.trim();
+    const previous = changes.at(-1);
+    if (movePath && previous?.operation === "update") {
+      changes[changes.length - 1] = { operation: "move", path: movePath, oldPath: previous.path };
+    }
+  }
+  return changes;
 }
 
 function openCodeFileOperation(status: string | undefined) {
@@ -348,10 +371,12 @@ export function openCodeToolTurnItem(
   switch (openCodeToolProjectionKind(tool.name)) {
     case "command_execution": {
       const exitCode = recordNumber(tool.completedMetadata, "exit", "exitCode");
+      const cwd = recordString(input, "workdir")?.trim();
       return {
         ...base,
         type: "command_execution",
         input: recordString(input, "command", "cmd") ?? stableJson(input),
+        ...(cwd === undefined ? {} : { cwd }),
         ...commandDescription(input),
         ...(output === undefined ? {} : { output }),
         ...(exitCode === undefined ? {} : { exitCode }),
@@ -367,7 +392,7 @@ export function openCodeToolTurnItem(
         (base.status === "failed" && output?.trim() ? output : undefined);
       const files =
         tool.name === "apply_patch" || tool.name === "patch"
-          ? patchChanges(tool.completedMetadata)
+          ? patchChanges(input, tool.completedMetadata)
           : [];
       // Clients read the diff of a lone add or delete change as raw file contents.
       const lone = files.length === 1 && ["add", "delete"].includes(files[0]?.operation ?? "");

@@ -1,6 +1,8 @@
 import { assert, it } from "@effect/vitest";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -13,6 +15,52 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GitWorkflowService", (it) => {
+  it.effect("reports a jj repository without Git as not a Git repository", () => {
+    const jjOnly: VcsDriverRegistry.VcsDriverHandle = {
+      kind: "jj",
+      repository: {
+        kind: "jj",
+        rootPath: "/jj-repo",
+        metadataPath: "/jj-repo/.jj",
+        freshness: {
+          source: "live-local",
+          observedAt: DateTime.makeUnsafe("2026-01-01T00:00:00.000Z"),
+          expiresAt: Option.none(),
+        },
+      },
+      driver: {} as VcsDriverRegistry.VcsDriverHandle["driver"],
+      gitCompatible: false,
+    };
+    return Effect.gen(function* () {
+      const workflow = yield* GitWorkflowService.GitWorkflowService;
+      const root = yield* workflow.repositoryRoot("/jj-repo");
+
+      assert.equal(root, null);
+    }).pipe(
+      Effect.provide(
+        GitWorkflowService.layerGitOnly.pipe(
+          Layer.provide(
+            Layer.succeed(
+              VcsDriverRegistry.VcsDriverRegistry,
+              VcsDriverRegistry.VcsDriverRegistry.of({
+                get: () => Effect.succeed(jjOnly.driver),
+                detect: () => Effect.succeed(jjOnly),
+                resolve: () => Effect.succeed(jjOnly),
+              }),
+            ),
+          ),
+          Layer.provide(GitVcsDriver.layer),
+          Layer.provide(VcsProcess.layer),
+          Layer.provide(
+            ServerConfig.layerTest(process.cwd(), { prefix: "t3-jj-only-" }).pipe(
+              Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+
   it.effect("finds a name among the refs of every namespace", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;

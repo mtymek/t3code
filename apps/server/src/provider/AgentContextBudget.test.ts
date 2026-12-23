@@ -31,6 +31,12 @@ import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as IssueService from "../issue/IssueService.ts";
 import * as IssueTrackerConnections from "../issue/IssueTrackerConnections.ts";
 import * as IssueTrackerRegistry from "../issue/IssueTrackerRegistry.ts";
+import * as JjCommitWriter from "../jj/JjCommitWriter.ts";
+import * as JjStatusReader from "../jj/JjStatusReader.ts";
+import * as JjThreadLayer from "../jj/JjThreadLayer.ts";
+import * as JjThreadWork from "../jj/JjThreadWork.ts";
+import * as JjTurnService from "../jj/JjTurnService.ts";
+import * as JjWorkflow from "../jj/JjWorkflow.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as McpSessionRegistryTestkit from "../mcp/McpSessionRegistry.testkit.ts";
@@ -89,12 +95,14 @@ import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import * as JjCli from "../vcs/JjCli.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as VcsProjectConfig from "../vcs/VcsProjectConfig.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import * as WorkflowForge from "../workflows/WorkflowForge.ts";
 import * as LayoutCommandApprovals from "../workspace/LayoutCommandApprovals.ts";
+import * as ManagedWorkspaces from "../workspace/ManagedWorkspaces.ts";
 import * as TaskFolders from "../workspace/TaskFolders.ts";
 import * as TaskFolderStore from "../workspace/TaskFolderStore.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
@@ -279,17 +287,31 @@ const layerGit = Layer.mergeAll(GitManager.layer, PullRequestReviewGuideService.
   Layer.provideMerge(layerPullRequestsAndIssues),
 );
 
-const layerGitWorkflow = GitWorkflowService.layer.pipe(Layer.provideMerge(layerGit));
+const layerGitWorkflow = Layer.mergeAll(
+  GitWorkflowService.layer,
+  JjStatusReader.layer.pipe(Layer.provideMerge(JjCli.layer)),
+).pipe(Layer.provideMerge(layerGit));
 
 const layerVcsStatusAndTasks = Layer.mergeAll(
   VcsStatusBroadcaster.layer.pipe(Layer.provide(VcsStatusBroadcaster.layerAutoPullPolicy)),
   TaskFolders.layer,
 ).pipe(Layer.provideMerge(layerGitWorkflow));
 
-const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerVcsStatusAndTasks));
+const layerManagedWorkspaces = ManagedWorkspaces.layer.pipe(
+  Layer.provideMerge(layerVcsStatusAndTasks),
+);
+
+const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerManagedWorkspaces));
+
+const layerForkToolServices = Layer.mergeAll(JjWorkflow.layer, JjThreadWork.layer).pipe(
+  Layer.provideMerge(JjTurnService.layer),
+  Layer.provideMerge(JjCommitWriter.layer),
+  Layer.provideMerge(JjThreadLayer.layer),
+  Layer.provideMerge(layerRuntime),
+);
 
 const layerPeerCore = Layer.mergeAll(PeerLinks.layer, HandoffGit.layer).pipe(
-  Layer.provideMerge(layerRuntime),
+  Layer.provideMerge(layerForkToolServices),
 );
 
 const layerPeerClients = PeerMcpClient.layer.pipe(Layer.provideMerge(layerPeerCore));

@@ -56,6 +56,7 @@ import * as ServerEnvironment from "../src/environment/ServerEnvironment.ts";
 import * as EnvironmentTheme from "../src/environmentTheme.ts";
 import * as HomeWidgets from "../src/homeWidgets.ts";
 import * as GitWorkflowService from "../src/git/GitWorkflowService.ts";
+import * as JjStatusReader from "../src/jj/JjStatusReader.ts";
 import * as Keybindings from "../src/keybindings.ts";
 import * as EventLoopMonitor from "../src/observability/EventLoopMonitor.ts";
 import { CodexProviderCapabilities } from "../src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
@@ -109,6 +110,7 @@ import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGeneration from "../src/textGeneration/TextGeneration.ts";
 import * as UsageLimitSources from "../src/usage/UsageLimitSources.ts";
 import * as GitVcsDriver from "../src/vcs/GitVcsDriver.ts";
+import * as JjCli from "../src/vcs/JjCli.ts";
 import * as VcsAutomaticFetchInterval from "../src/vcs/VcsAutomaticFetchInterval.ts";
 import * as VcsDriverRegistry from "../src/vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../src/vcs/VcsProcess.ts";
@@ -774,6 +776,19 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
     ).pipe(Layer.provide(ThreadManagementService.layerWithLegacyImporter)),
   ).pipe(Layer.provideMerge(stageProjectsAndWorkspaces));
 
+  // No benchmark workspace is a jj working copy, so Git's status passes through.
+  const layerGitStatusOnly = Layer.effect(
+    JjStatusReader.JjStatusReader,
+    Effect.map(JjStatusReader.JjStatusReader, (base) =>
+      JjStatusReader.JjStatusReader.of({
+        ...base,
+        localStatus: Effect.fn("wireBench.JjStatusReader.localStatus")(
+          (_cwd, gitStatus) => gitStatus,
+        ),
+      }),
+    ),
+  ).pipe(Layer.provide(JjStatusReader.layer), Layer.provide(JjCli.layer));
+
   return Layer.mergeAll(
     ThreadLaunchService.layer,
     layerThreadWorktreeRestore,
@@ -784,6 +799,7 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
           Effect.succeed(Duration.hours(1)),
         ),
       ),
+      Layer.provide(layerGitStatusOnly),
     ),
   ).pipe(Layer.provideMerge(stageProjectDerived));
 }
