@@ -43,6 +43,8 @@ import * as McpToolAccessTestkit from "../../McpToolAccess.testkit.ts";
 import * as WorktreeMcpService from "../../WorktreeMcpService.ts";
 import * as WorktreeHandlers from "./handlers.ts";
 import { WorktreeToolkit } from "./tools.ts";
+import * as JjStatusReader from "../../../jj/JjStatusReader.ts";
+import * as JjCli from "../../../vcs/JjCli.ts";
 
 const projectId = ProjectId.make("project:task-folders");
 const threadId = ThreadId.make("thread:handoff");
@@ -159,6 +161,7 @@ const handoffFrom = <A, E>(
     ).pipe(Layer.provide(layerTaskFolders)),
   );
   const layerVcsStatusBroadcaster = VcsStatusBroadcaster.layer.pipe(
+    Layer.provide(JjStatusReader.layer.pipe(Layer.provide(JjCli.layer))),
     Layer.provide(
       BackgroundPolicy.layer.pipe(
         Layer.provide(HostPowerMonitor.layer),

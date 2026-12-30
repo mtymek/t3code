@@ -80,14 +80,17 @@ export class CheckpointStore extends Context.Service<
   {
     readonly isGitRepository: (cwd: string) => Effect.Effect<boolean, CheckpointStoreError>;
 
+    /** Check whether cwd is inside a repository whose VCS driver can checkpoint it. */
+    readonly isCheckpointable: (cwd: string) => Effect.Effect<boolean, CheckpointStoreError>;
+
     readonly prepareProjectCheckpoint: (
       cwd: string,
     ) => Effect.Effect<void, never, ProjectStore.ProjectStoreV2>;
 
-    /** The range from `previousCheckpointRef`, or null when there is none to compare with. */
+    /** The driver's range from `previousCheckpointRef`; see `VcsCheckpointOps.captureCheckpoint`. */
     readonly captureCheckpoint: (
       input: CaptureCheckpointInput,
-    ) => Effect.Effect<VcsCheckpointRange | null, CheckpointStoreError>;
+    ) => Effect.Effect<VcsCheckpointRange | null | undefined, CheckpointStoreError>;
 
     /**
      * HEAD's commit when the folder matches it exactly: nothing staged, modified or untracked.
@@ -171,6 +174,13 @@ export const make = Effect.gen(function* () {
     if ((yield* vcsRegistry.detect({ cwd, requestedKind: "git" })) !== null) return true;
     const git = yield* vcsRegistry.get("git");
     return (yield* git.detectRepository(cwd)) !== null;
+  });
+
+  const isCheckpointable: CheckpointStore["Service"]["isCheckpointable"] = Effect.fn(
+    "CheckpointStore.isCheckpointable",
+  )(function* (cwd) {
+    const handle = yield* vcsRegistry.detect({ cwd });
+    return handle === null ? yield* isGitRepository(cwd) : handle.driver.checkpoints !== undefined;
   });
 
   const captureCheckpoint: CheckpointStore["Service"]["captureCheckpoint"] = Effect.fn(
@@ -264,6 +274,7 @@ export const make = Effect.gen(function* () {
 
   return CheckpointStore.of({
     isGitRepository,
+    isCheckpointable,
     prepareProjectCheckpoint,
     captureCheckpoint,
     resolveCleanHead,

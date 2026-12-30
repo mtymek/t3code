@@ -54,6 +54,7 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 import { Menu, MenuPopup } from "../ui/menu";
+import { JjStackControl } from "../JjStackControl";
 
 interface ThreadDetailsPanelProps extends Pick<
   ComponentProps<typeof ThreadDetailsCard>,
@@ -77,6 +78,7 @@ interface ThreadDetailsPanelProps extends Pick<
   gitCwd: string | null;
   workspaceMutationId: string | null;
   isGitRepo: boolean;
+  vcsKind?: VcsDriverKind | undefined;
   /** False when no worktree can come from this folder, so it offers no workspace modes. */
   offersWorkspaceModes: boolean;
   envLocked: boolean;
@@ -217,6 +219,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             props.activeProjectName !== undefined &&
             (folderIsRepo || (!tracksFolders && taskFolder === null)) &&
             (visible.gitActions || (showChanges && folderIsRepo)),
+          jj:
+            props.gitCwd !== null &&
+            props.vcsKind === "jj" &&
+            (visible.branch || visible.gitActions || showChanges),
           // Also for a project that tracks nothing: a thread can change a submodule.
           repositories: offersGit && density !== "essential" && visible.repositories,
         };
@@ -274,7 +280,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               />
             ) : null,
           branch:
-            show.branch || show.pullRequests ? (
+            show.jj && props.gitCwd ? (
+              <JjStackControl
+                displayMode="panel"
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                cwd={props.gitCwd}
+                {...(props.onOpenChanges ? { onOpenChanges: props.onOpenChanges } : {})}
+              />
+            ) : show.branch || show.pullRequests ? (
               <>
                 {show.branch ? (
                   <BranchToolbar layout="panel" panelSection="branch" {...branchToolbarProps} />
@@ -292,7 +306,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               </>
             ) : null,
           git:
-            show.git && props.gitCwd ? (
+            !show.jj && show.git && props.gitCwd ? (
               <GitActionsControl
                 compact={density !== "full"}
                 showActions={visible.gitActions}
