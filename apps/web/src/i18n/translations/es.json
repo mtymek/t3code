@@ -13142,5 +13142,8 @@
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
   "428c24013e6a7d43": "Paleta del terminal",
   "44469b5a0646e14b": ["ANSI del terminal: ", ["slot"]],
-  "3fd6b09d3530da8c": "Worktree de Git"
+  "3fd6b09d3530da8c": "Worktree de Git",
+  "1ea620e8926d62a1": "Carpeta de proyectos",
+  "a092a50545a4488e": "Los proyectos nuevos y los clones se guardan en esta carpeta, y Añadir proyecto la abre. Elige una carpeta que exista.",
+  "0807a87f693b3bc5": "Restablecer la carpeta de proyectos al valor predeterminado"
 }

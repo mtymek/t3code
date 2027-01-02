@@ -13396,5 +13396,8 @@
   "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
   "428c24013e6a7d43": "Terminalpalette",
   "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]],
-  "3fd6b09d3530da8c": "Git-Worktree"
+  "3fd6b09d3530da8c": "Git-Worktree",
+  "1ea620e8926d62a1": "Projektordner",
+  "a092a50545a4488e": "Neue Projekte und Klone landen in diesem Ordner, und „Projekt hinzufügen“ öffnet ihn. Wähle einen vorhandenen Ordner.",
+  "0807a87f693b3bc5": "Projektordner auf Standard zurücksetzen"
 }

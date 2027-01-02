@@ -12882,5 +12882,8 @@
   "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
   "428c24013e6a7d43": "Terminalpalett",
   "44469b5a0646e14b": ["Terminal-ANSI ", ["slot"]],
-  "3fd6b09d3530da8c": "Git-worktree"
+  "3fd6b09d3530da8c": "Git-worktree",
+  "1ea620e8926d62a1": "Projektmapp",
+  "a092a50545a4488e": "Nya projekt och kloner hamnar i den här mappen, och Lägg till projekt öppnar den. Välj en mapp som finns.",
+  "0807a87f693b3bc5": "Återställ projektmappen till standard"
 }

@@ -13201,5 +13201,8 @@
   "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."],
   "428c24013e6a7d43": "Palette du terminal",
   "44469b5a0646e14b": ["ANSI du terminal : ", ["slot"]],
-  "3fd6b09d3530da8c": "Worktree Git"
+  "3fd6b09d3530da8c": "Worktree Git",
+  "1ea620e8926d62a1": "Dossier des projets",
+  "a092a50545a4488e": "Les nouveaux projets et les clones sont placés dans ce dossier, et Ajouter un projet l’ouvre. Choisissez un dossier existant.",
+  "0807a87f693b3bc5": "Réinitialiser le dossier des projets à la valeur par défaut"
 }

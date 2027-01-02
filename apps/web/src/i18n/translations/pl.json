@@ -13956,5 +13956,8 @@
   "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
   "428c24013e6a7d43": "Paleta terminala",
   "44469b5a0646e14b": ["ANSI terminala: ", ["slot"]],
-  "3fd6b09d3530da8c": "Worktree Git"
+  "3fd6b09d3530da8c": "Worktree Git",
+  "1ea620e8926d62a1": "Folder projektów",
+  "a092a50545a4488e": "Nowe projekty i klony trafiają do tego folderu, a Dodaj projekt go otwiera. Wybierz istniejący folder.",
+  "0807a87f693b3bc5": "Zresetuj folder projektów do domyślnego"
 }

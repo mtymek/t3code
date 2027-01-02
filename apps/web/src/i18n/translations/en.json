@@ -12608,5 +12608,8 @@
   "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
   "428c24013e6a7d43": "Terminal palette",
   "44469b5a0646e14b": ["Terminal ANSI ", ["slot"]],
-  "3fd6b09d3530da8c": "Git worktree"
+  "3fd6b09d3530da8c": "Git worktree",
+  "1ea620e8926d62a1": "Projects folder",
+  "a092a50545a4488e": "New projects and clones go in this folder, and Add project opens it. Choose a folder that exists.",
+  "0807a87f693b3bc5": "Reset projects folder to default"
 }
