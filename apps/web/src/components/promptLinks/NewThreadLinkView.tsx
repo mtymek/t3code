@@ -224,7 +224,8 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
           : undefined;
     const environmentId = environment?.environmentId ?? null;
     const serverConfig = environment?.serverConfig ?? null;
-    const newProjectsRoot = serverConfig?.newProjectsRoot ?? null;
+    const newProjectsRoot =
+      serverConfig?.newProjectDestination ?? serverConfig?.newProjectsRoot ?? null;
     if (environmentId === null || serverConfig === null || newProjectsRoot === null) {
       setState({
         status: "failed",

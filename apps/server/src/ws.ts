@@ -4708,7 +4708,8 @@ const layerWsRpc = (
             ),
           [WS_METHODS.projectsCreateNew]: (input) =>
             managedFolders
-              .createNamedProject(input)
+              // Clients released before this option omit it, and their projects belong there too.
+              .createNamedProject({ ...input, useProjectsFolder: true })
               .pipe(
                 Effect.mapError(
                   (cause) =>

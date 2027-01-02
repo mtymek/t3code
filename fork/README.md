@@ -54,6 +54,11 @@ How the jj patch is selected and refreshed is in [hauke-jj/README.md](hauke-jj/R
   - Upstream tracks this as [#11458](https://github.com/pingdotgg/t3code/issues/11458); [#30438](https://github.com/pingdotgg/t3code/pull/30438) is a fuller fix that also keeps native denies in Full access. Drop this commit if upstream merges either.
   - Likely conflicts: `sessionRules` and `pathsFor`/`rulesFor` in that adapter, and the `policy` helper in `OpenCode2Adapter.test.ts`.
   - A fresh OpenCode server lists its built-in agents before it applies the user's config, so a list read in that window has no rules from `opencode.json`. On OpenCode's `agent.updated` event for a directory, `refreshAgentRules` drops the cached agent rules, reads them again and rewrites the sessions there. Without it, a session created in the second a server starts asks for everything. Likely conflict: the `follow` stream loop in that adapter.
+- **New projects go in the Projects folder** (the `feat(projects): new projects go in the folder set for Add project (#71119)` and `fix: new projects from any client and clones from links go in the Projects folder` commits).
+  - **Settings → Threads → Projects folder** (`addProjectBaseDirectory`) decides where New project, `t3_project_create` and a clone from a prompt link create folders. Empty keeps `~/.t3/projects`. New project and `t3_project_create` need the folder to exist.
+  - The first commit backports upstream `850dadcad7f`. Drop it when the release tag contains that commit.
+  - The second is fork-only. Upstream leaves clones from a prompt link in `~/.t3/projects`, and also new projects from clients older than `850dadcad7f`, such as the store mobile app. Here the `projectsCreateNew` handler in `ws.ts` always uses the Projects folder. An older client still previews the `~/.t3/projects` path.
+  - Clones from a prompt link opened in a web client without this patch (app.t3.codes) still go to `~/.t3/projects`.
 
 ## Versions
 
